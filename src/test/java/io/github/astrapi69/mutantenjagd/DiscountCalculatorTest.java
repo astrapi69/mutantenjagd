@@ -26,10 +26,10 @@ class DiscountCalculatorTest {
 
     @ParameterizedTest
     @CsvSource({
-            "99.99,  0",
-            "100,    10.00",
-            "100.01, 10.001",
-            "200,    20.00"
+        "99.99,  0",
+        "100,    10.00",
+        "100.01, 10.001",
+        "200,    20.00"
     })
     void appliesDiscountFromThreshold(BigDecimal orderValue, BigDecimal expected) {
         assertEquals(0, expected.compareTo(calculator.discountFor(orderValue)));
