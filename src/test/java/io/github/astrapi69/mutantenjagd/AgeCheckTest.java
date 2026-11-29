@@ -1,25 +1,26 @@
 package io.github.astrapi69.mutantenjagd;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
 
 /**
- * Solution of chapter 6: the boundary triple around 18. The start state with
- * the tests for 30 and 10 is kept in the tag chapter-06-start.
+ * Start state of chapter 6, the mutant of chapter 3. No test checks the age
+ * 18, so the boundary mutant (>= becomes >) survives. The repaired test is
+ * kept in the tag chapter-06-solution.
  */
 class AgeCheckTest {
 
     private final AgeCheck ageCheck = new AgeCheck();
 
-    @ParameterizedTest(name = "age {0} -> adult: {1}")
-    @CsvSource({
-        "17, false",
-        "18, true",
-        "19, true"
-    })
-    void checksAdulthood(int age, boolean expected) {
-        assertEquals(expected, ageCheck.isAdult(age));
+    @Test
+    void thirtyIsAdult() {
+        assertTrue(ageCheck.isAdult(30));
+    }
+
+    @Test
+    void tenIsNotAdult() {
+        assertFalse(ageCheck.isAdult(10));
     }
 }

@@ -27,7 +27,7 @@ kept as a tag:
 
 `git checkout chapter-06-start` takes you to the start state, where you can
 solve the exercises "Mutant des Kapitels" yourself. The tag `kapitel-06-start`
-is an older name for the same commit.
+is an older tag of the start state, with German comments.
 
 ## Measured results
 
