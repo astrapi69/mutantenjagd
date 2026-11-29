@@ -1,25 +1,25 @@
 package io.github.astrapi69.mutantenjagd;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * Mutant des Kapitels 3. Hypothese: Der Grenzwert-Mutant (>= wird >) ueberlebt,
- * weil kein Test das Alter 18 prueft.
+ * Lösung zu Kapitel 6: das Grenzwert-Tripel um 18. Der Ausgangszustand mit
+ * den Tests für 30 und 10 steht im Tag kapitel-06-start.
  */
 class AgeCheckTest {
 
     private final AgeCheck ageCheck = new AgeCheck();
 
-    @Test
-    void thirtyIsAdult() {
-        assertTrue(ageCheck.isAdult(30));
-    }
-
-    @Test
-    void tenIsNotAdult() {
-        assertFalse(ageCheck.isAdult(10));
+    @ParameterizedTest(name = "Alter {0} -> volljährig: {1}")
+    @CsvSource({
+        "17, false",
+        "18, true",
+        "19, true"
+    })
+    void checksAdulthood(int age, boolean expected) {
+        assertEquals(expected, ageCheck.isAdult(age));
     }
 }
