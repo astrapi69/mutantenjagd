@@ -87,6 +87,17 @@ jobs:
           - id: h11-without-200
             ref: ""
             args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout200Test"
+          # H2, second round: which return mutant does the filter remove?
+          - id: h2b-return-shapes
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.ReturnShapes -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.ReturnShapesTest"
+          - id: h2b-return-shapes-without-filter
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.ReturnShapes -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.ReturnShapesTest -Dfeatures=-FRETEQUIV"
+          # H6: a mutant that never terminates
+          - id: h6-timeout
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Countdown -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.CountdownTest"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -110,6 +121,7 @@ jobs:
           read -r -a extra <<< "${PIT_ARGS}"
           mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage \
             -DoutputFormats=HTML,XML "${extra[@]}" 2>&1 | tee pit-console.log
+          find target/classes -name "*.class" | sort | xargs javap -c -p > javap.txt
 
       - name: Upload report
         if: always()
@@ -120,5 +132,6 @@ jobs:
             pit-console.log
             pit-commit.txt
             pit-nproc.txt
+            javap.txt
             target/pit-reports
           if-no-files-found: warn
