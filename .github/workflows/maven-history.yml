@@ -1,0 +1,60 @@
+name: Maven history experiment
+
+# Chapter 7 measures PIT's incremental analysis with Gradle. This checks the Maven
+# configuration the book leads with: the history plugin as a dependency of pitest-maven
+# and -DwithHistory. Four runs on one machine: without the plugin's switch as a
+# reference, the first run with history, one with nothing changed, one after a class
+# has changed. Lives only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/maven-history"
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage > pit-console-0-warm-up.log 2>&1
+
+      - name: Time PIT with history
+        run: |
+          set -uo pipefail
+          : > pit-timings.txt
+          time_pit() {
+            name="$1"; shift
+            start=$(date +%s)
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage "$@" 2>&1 | tee "pit-console-${name}.log"
+            echo "${name} exit $? seconds $(( $(date +%s) - start ))" | tee -a pit-timings.txt
+          }
+          time_pit 1-without-history
+          time_pit 2-first-run-with-history -DwithHistory=true
+          time_pit 3-nothing-changed -DwithHistory=true
+          # change the bytecode of one class: a new method before its last closing brace
+          python3 -I .github/scripts/add-probe-method.py \
+            src/main/java/io/github/astrapi69/mutantenjagd/PriceCalculator.java
+          time_pit 4-one-class-changed -DwithHistory=true
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: maven-history
+          path: |
+            pit-console-*.log
+            pit-timings.txt
+          if-no-files-found: warn
