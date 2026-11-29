@@ -10,10 +10,10 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 /**
- * Lösung zu Kapitel 6: Der Test prüft neben dem Endbetrag auch den
- * Seiteneffekt. Die Argumente werden über compareTo verglichen, weil equals
- * bei BigDecimal auch die Zahl der Nachkommastellen vergleicht. Der
- * Ausgangszustand ohne verify steht im Tag kapitel-06-start.
+ * Solution of chapter 6: besides the total, the test checks the side effect.
+ * The arguments are compared through compareTo, because equals on BigDecimal
+ * also compares the scale. The start state without verify is kept in the tag
+ * chapter-06-start.
  */
 class OrderServiceTest {
 

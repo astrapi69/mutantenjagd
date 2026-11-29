@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 /**
- * Lösung zu Kapitel 6. Mit der Menge 1 liefern Multiplikation und Division
- * dasselbe, deshalb überlebt der Math-Mutant den ersten Test. Das Zahlenpaar
- * 3 und 4 trennt beide: 3 * 4 ist 12, 3 / 4 ist bei ganzen Zahlen 0.
+ * Solution of chapter 6. With a quantity of 1, multiplication and division
+ * give the same result, so the Math mutant survives the first test. The pair
+ * 3 and 4 tells them apart: 3 * 4 is 12, 3 / 4 is 0 for integers.
  */
 class PriceCalculatorTest {
 
