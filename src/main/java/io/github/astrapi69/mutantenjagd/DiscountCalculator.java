@@ -8,7 +8,7 @@ public class DiscountCalculator {
     private static final BigDecimal RATE = new BigDecimal("0.10");
 
     public BigDecimal discountFor(BigDecimal orderValue) {
-        if (orderValue.compareTo(THRESHOLD) > 0) {
+        if (orderValue.compareTo(THRESHOLD) >= 0) {
             return orderValue.multiply(RATE);
         }
         return BigDecimal.ZERO;
