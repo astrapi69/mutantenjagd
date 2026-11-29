@@ -85,3 +85,6 @@
 /build
 /.gradle
 /pom.xml.bak
+
+# the Gradle wrapper is part of the project
+!gradle/wrapper/gradle-wrapper.jar

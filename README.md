@@ -6,14 +6,25 @@ German for "mutant hunt".
 ## Requirements
 
 - Java 21
-- Maven 3.9
+- Maven 3.9, or nothing more for Gradle: the wrapper `./gradlew` fetches Gradle itself
 
 ## Commands
+
+With Maven, the build the book uses throughout:
 
     mvn test
     mvn test-compile org.pitest:pitest-maven:mutationCoverage
 
 The HTML report is written to `target/pit-reports/index.html`.
+
+With Gradle:
+
+    ./gradlew test
+    ./gradlew pitest
+
+The HTML report is written to `build/reports/pitest/index.html`. The workflow
+`Mutation testing` runs PIT with both builds and fails when they do not
+produce the same mutants with the same status.
 
 ## States and tags
 
