@@ -1,0 +1,37 @@
+// The same project as pom.xml describes, for readers who build with Gradle.
+// The workflow "Mutation testing" runs PIT with both builds and compares the mutants.
+
+plugins {
+    id 'java'
+    id 'info.solidsoft.pitest' version '1.19.0'
+}
+
+group = 'io.github.astrapi69'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.mockito:mockito-core:5.24.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+pitest {
+    pitestVersion = '1.30.2'
+    junit5PluginVersion = '1.2.3'
+    outputFormats = ['HTML', 'XML']
+    timestampedReports = false
+}
