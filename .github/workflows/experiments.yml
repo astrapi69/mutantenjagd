@@ -1,0 +1,124 @@
+name: Experiments
+
+# Measures the hypotheses collected while writing chapters 1 to 6.
+# Lives only on experiment branches; every job is one PIT run whose
+# console output and report are kept as an artifact.
+
+on:
+  push:
+    branches:
+      - "experiment/**"
+
+permissions:
+  contents: read
+
+jobs:
+  pit:
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # H1: what does "tests examined" count?
+          - id: h1-start-matrix
+            ref: kapitel-06-start
+            args: "-DfullMutationMatrix=true"
+          - id: h1-solution-matrix
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-DfullMutationMatrix=true"
+          - id: h1-experiment-all
+            ref: ""
+            args: ""
+          # H2: the missing false-return mutant in AgeCheck
+          - id: h2-false-returns
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-Dmutators=FALSE_RETURNS -DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -DfailWhenNoMutations=false"
+          - id: h2-true-returns
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-Dmutators=TRUE_RETURNS -DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -DfailWhenNoMutations=false"
+          - id: h2-verbose
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -Dverbose=true"
+          - id: h2-without-return-filter
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -Dfeatures=-FRETEQUIV"
+          # H3, H4: operator lists
+          - id: h3-no-mutators
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: ""
+          - id: h3-defaults
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-Dmutators=DEFAULTS"
+          - id: h4-stronger
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-Dmutators=STRONGER"
+          # H5: threads
+          - id: h5-auto-threads
+            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
+            args: "-Dfeatures=+auto_threads"
+          # H9: tests without assertions
+          - id: h9-baseline
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountTwoOriginalTestsTest"
+          - id: h9-no-assertions
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountNoAssertionsTest"
+          # H10: equivalent mutants
+          - id: h10-no-mutators
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.MaxUtil,io.github.astrapi69.mutantenjagd.experiment.ListSum -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.MaxUtilTest,io.github.astrapi69.mutantenjagd.experiment.ListSumTest"
+          - id: h10-defaults
+            ref: ""
+            args: "-Dmutators=DEFAULTS -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.MaxUtil,io.github.astrapi69.mutantenjagd.experiment.ListSum -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.MaxUtilTest,io.github.astrapi69.mutantenjagd.experiment.ListSumTest"
+          - id: h10-stronger
+            ref: ""
+            args: "-Dmutators=STRONGER -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.MaxUtil,io.github.astrapi69.mutantenjagd.experiment.ListSum -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.MaxUtilTest,io.github.astrapi69.mutantenjagd.experiment.ListSumTest"
+          # H11: which data rows are needed
+          - id: h11-without-99-99
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout9999Test"
+          - id: h11-without-100
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout100Test"
+          - id: h11-without-100-01
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout10001Test"
+          - id: h11-without-200
+            ref: ""
+            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout200Test"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: PIT
+        env:
+          PIT_ARGS: ${{ matrix.args }}
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD | tee pit-commit.txt
+          nproc | tee pit-nproc.txt
+          read -r -a extra <<< "${PIT_ARGS}"
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage \
+            -DoutputFormats=HTML,XML "${extra[@]}" 2>&1 | tee pit-console.log
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.id }}
+          path: |
+            pit-console.log
+            pit-commit.txt
+            pit-nproc.txt
+            target/pit-reports
+          if-no-files-found: warn
