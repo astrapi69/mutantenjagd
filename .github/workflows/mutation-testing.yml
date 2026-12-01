@@ -19,6 +19,17 @@ permissions:
   contents: read
 
 jobs:
+  # The scripts under .github/scripts are part of the pipeline, so they have tests of their own:
+  # each test calls a script the way a step does and reads its exit code and its output.
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Tests of the pipeline scripts
+        run: python3 -m unittest discover -s .github/scripts/tests -v
+
   pit:
     runs-on: ubuntu-latest
     steps:
@@ -48,6 +59,32 @@ jobs:
             args+=("-Dmutators=${MUTATORS}")
           fi
           mvn "${args[@]}"
+
+      # The ratchet: the detected mutants of this run must be exactly the lines of
+      # mutation-baseline.txt. A run started by hand with other mutators produces other
+      # mutants and is not compared.
+      - name: Ratchet against mutation-baseline.txt
+        id: ratchet
+        if: ${{ inputs.mutators == '' }}
+        run: python3 -I .github/scripts/mutation-ratchet.py check target/pit-reports/mutations.xml mutation-baseline.txt
+
+      # Nobody has to run PIT locally to accept a new state: when the ratchet fails, the file
+      # as this run would write it is printed here and kept as an artifact. Committing it to
+      # the pull request is the deliberate act; the diff shows the reviewer what changed.
+      - name: The baseline file this run would write
+        if: ${{ failure() && steps.ratchet.conclusion == 'failure' }}
+        run: |
+          mkdir -p target/mutation-baseline
+          python3 -I .github/scripts/mutation-ratchet.py update target/pit-reports/mutations.xml target/mutation-baseline/mutation-baseline.txt
+          cat target/mutation-baseline/mutation-baseline.txt
+
+      - name: Upload the baseline file this run would write
+        if: ${{ failure() && steps.ratchet.conclusion == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-baseline
+          path: target/mutation-baseline/mutation-baseline.txt
+          if-no-files-found: error
 
       - name: Upload PIT report
         if: always()

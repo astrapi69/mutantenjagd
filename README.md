@@ -67,18 +67,41 @@ example `STRONGER`). The report is attached to the run as the artifact
 
 ## Scripts for the pipeline
 
-Chapter 8 of the book uses two small scripts under `.github/scripts/`:
+Chapter 8 of the book uses small scripts under `.github/scripts/`:
 
-- `mutation-ratchet.py <baseline mutations.xml> <current mutations.xml>` fails
-  when a mutant that the baseline report detected is no longer detected, and
-  names it. New mutants are listed and do not fail the check.
+- `mutation-ratchet.py check <mutations.xml> <baseline file>` fails when the
+  detected mutants of a report are not exactly the lines of the baseline file,
+  and says for every difference what it is: a mutant that is no longer
+  detected, one that is gone from the report, or a new detected one the file
+  does not hold yet. `mutation-ratchet.py update <mutations.xml> <baseline file>`
+  rewrites the file from a report.
 - `changed-classes.py <base ref>` prints the classes that differ from a base
   commit as a value for `targetClasses`, so that PIT mutates only those:
 
       changed=$(python3 .github/scripts/changed-classes.py origin/main)
       mvn test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=${changed}"
 
-Both were measured on the branch `experiment/chapter-08` (run 46684596430).
+- `compare-mutations.py <first mutations.xml> <second mutations.xml>` fails
+  when two reports do not hold the same mutants with the same status.
+
+The baseline file of this project is `mutation-baseline.txt`: one line per
+detected mutant, `class | method | mutator | description`. The job `pit` of the
+workflow `Mutation testing` runs the check after PIT. When a pull request
+changes what is detected, the job fails, prints the file as that run would
+write it and keeps it as the artifact `mutation-baseline`; committing that file
+to the pull request accepts the new state, and its diff shows the reviewer
+which mutants came and went. With the report of a local run:
+
+    python3 .github/scripts/mutation-ratchet.py update target/pit-reports/mutations.xml mutation-baseline.txt
+
+The scripts have tests under `.github/scripts/tests/`, which the job `scripts`
+runs:
+
+    python3 -m unittest discover -s .github/scripts/tests
+
+An earlier version of the ratchet compared two XML reports; it and
+`changed-classes.py` were measured on the branch `experiment/chapter-08`
+(run 46684596430).
 
 ## Jenkins
 
