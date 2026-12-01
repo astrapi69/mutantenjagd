@@ -19,6 +19,17 @@ permissions:
   contents: read
 
 jobs:
+  # The scripts under .github/scripts are part of the pipeline, so they have tests of their own:
+  # each test calls a script the way a step does and reads its exit code and its output.
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Tests of the pipeline scripts
+        run: python3 -m unittest discover -s .github/scripts/tests -v
+
   pit:
     runs-on: ubuntu-latest
     steps:
