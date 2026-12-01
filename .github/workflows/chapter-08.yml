@@ -67,6 +67,10 @@ jobs:
           python3 -I .github/scripts/weaken-price-test.py
           pit 08-weak-test-test-strength-95 -DtestStrengthThreshold=95
           cp target/pit-reports/mutations.xml weak-test-mutations.xml
+          pit 08a-weak-test-threshold-80 -DmutationThreshold=80
+          pit 08b-weak-test-threshold-95 -DmutationThreshold=95
+          pit 08c-weak-test-coverage-100 -DcoverageThreshold=100
+          pit 08d-weak-test-max-surviving-0 -DmaxSurviving=0
           check 09-weak-test-ratchet python3 -I .github/scripts/mutation-ratchet.py baseline-mutations.xml weak-test-mutations.xml
           git checkout -- src/test/java/io/github/astrapi69/mutantenjagd/PriceCalculatorTest.java
 

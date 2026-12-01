@@ -28,7 +28,7 @@ def load(path):
 def score(mutants, detected):
     total = sum(mutants.values())
     return "%d of %d detected (%d%%)" % (sum(detected.values()), total,
-                                         100 * sum(detected.values()) // total if total else 0)
+                                         round(100 * sum(detected.values()) / total) if total else 0)
 
 
 base_mutants, base_detected = load(sys.argv[1])
