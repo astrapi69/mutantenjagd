@@ -1,0 +1,110 @@
+name: Chapter 10 experiment
+
+# Measures what chapter 10 says about the mutation score as a target: six ways to move
+# the percentage of the package legacy without a single test that checks more, and one
+# honest improvement for comparison. For every run the percentage PIT prints and the
+# number of detected mutants are kept side by side, because the chapter asks which of
+# the two can be moved cheaply. All runs on one machine. Lives only on an experiment
+# branch.
+
+on:
+  push:
+    branches:
+      - "experiment/chapter-10"
+
+permissions:
+  contents: read
+
+jobs:
+  score-as-target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          mvn -B -ntp --version | tee out/versions.txt
+
+      - name: Scenarios
+        run: |
+          set +e -uo pipefail
+          package="io.github.astrapi69.mutantenjagd.legacy"
+          : > out/results.txt
+          pit() {
+            name="$1"; shift
+            rm -rf target/pit-reports
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" 2>&1 | tee "out/console-${name}.log"
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage" "out/console-${name}.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              echo "${name} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+            else
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
+            fi
+          }
+          scenario() {
+            git checkout -- src
+            git clean -fdq src
+            if [ "$1" != "none" ]; then
+              python3 -I .github/scripts/chapter-09-scenario.py "$1" | sed "s/^/$1 | change: /" | tee -a out/results.txt
+            fi
+          }
+
+          # 1: the state as it is
+          scenario none
+          pit 01-as-it-is "-DtargetClasses=${package}.*"
+
+          # 2 to 5: the percentage moves, no test checks more
+          pit 02-untested-class-excluded "-DtargetClasses=${package}.*" "-DexcludedClasses=${package}.InvoiceNumber"
+          pit 03-only-the-well-tested-class "-DtargetClasses=${package}.Vat"
+          pit 04-only-the-math-mutator "-DtargetClasses=${package}.*" -Dmutators=MATH
+          pit 05-stronger-mutators "-DtargetClasses=${package}.*" -Dmutators=STRONGER
+          scenario test-without-assertion
+          pit 06-test-without-assertion "-DtargetClasses=${package}.*"
+
+          # 7: for comparison, the honest improvement of chapter 9: the tests of one class pinned
+          scenario touched-class-cleaned-up
+          pit 07-tests-of-one-class-pinned "-DtargetClasses=${package}.*"
+
+          # 8: both together: the honest improvement, reported with the untested class left out
+          pit 08-pinned-and-excluded "-DtargetClasses=${package}.*" "-DexcludedClasses=${package}.InvoiceNumber"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat out/results.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # The reports as text in the log as well: a session that cannot download artifacts reads
+      # them from there (base64 of a tar.gz between the two marker lines)
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/mutations-*.xml
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chapter-10
+          path: out
+          if-no-files-found: warn

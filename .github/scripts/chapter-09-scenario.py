@@ -85,12 +85,28 @@ def new_code_good_test():
     reminder("assertEquals(2, new Reminder().level(28));", "assertEquals")
 
 
+def test_without_assertion():
+    # chapter 10: the cheapest way to "test" the untested class: call it and assert nothing
+    write(TEST + "InvoiceNumberTest.java", PACKAGE + (
+        "import org.junit.jupiter.api.Test;\n\n"
+        "/** Chapter 10 experiment: a test that calls the code and asserts nothing. */\n"
+        "class InvoiceNumberTest {\n\n"
+        "    @Test\n"
+        "    void runsWithoutError() {\n"
+        "        InvoiceNumber invoiceNumber = new InvoiceNumber();\n"
+        "        invoiceNumber.format(2026, 1);\n"
+        "        invoiceNumber.isCurrent(2026, 2026);\n"
+        "    }\n"
+        "}\n"))
+
+
 SCENARIOS = {
     "test-class-deleted": test_class_deleted,
     "one-better-one-worse": one_better_one_worse,
     "touched-class-cleaned-up": touched_class_cleaned_up,
     "new-code-weak-test": new_code_weak_test,
     "new-code-good-test": new_code_good_test,
+    "test-without-assertion": test_without_assertion,
 }
 
 if len(sys.argv) != 2 or sys.argv[1] not in SCENARIOS:
