@@ -1,0 +1,93 @@
+name: Chapter 8 experiment
+
+# Measures what chapter 8 says about gates in a pipeline: which threshold notices a
+# deleted test class, what a ratchet against a baseline report does, and what a run
+# on the changed classes alone costs. All scenarios run one after the other on one
+# machine; each keeps its console output, its exit code and its duration.
+# Lives only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/chapter-08"
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > console-00-warm-up.log 2>&1
+
+      - name: Scenarios
+        run: |
+          set -uo pipefail
+          : > results.txt
+          pit() {
+            name="$1"; shift
+            start=$(date +%s)
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" 2>&1 | tee "console-${name}.log"
+            echo "${name} | exit $? | seconds $(( $(date +%s) - start )) | args $*" | tee -a results.txt
+          }
+          check() {
+            name="$1"; shift
+            "$@" 2>&1 | tee "console-${name}.log"
+            echo "${name} | exit $? | command $*" | tee -a results.txt
+          }
+
+          # 1: the project as it is, every mutant killed
+          pit 01-baseline-threshold-80 -DmutationThreshold=80
+          cp target/pit-reports/mutations.xml baseline-mutations.xml
+
+          # 2: somebody deletes a test class by accident
+          rm src/test/java/io/github/astrapi69/mutantenjagd/PriceCalculatorTest.java
+          pit 02-deleted-test-threshold-80 -DmutationThreshold=80
+          cp target/pit-reports/mutations.xml deleted-test-mutations.xml
+          pit 03-deleted-test-threshold-95 -DmutationThreshold=95
+          pit 04-deleted-test-test-strength-95 -DtestStrengthThreshold=95
+          pit 05-deleted-test-coverage-100 -DcoverageThreshold=100
+          pit 06-deleted-test-max-surviving-0 -DmaxSurviving=0
+          check 07-deleted-test-ratchet python3 -I .github/scripts/mutation-ratchet.py baseline-mutations.xml deleted-test-mutations.xml
+          git checkout -- src/test/java/io/github/astrapi69/mutantenjagd/PriceCalculatorTest.java
+
+          # 3: a test is weakened instead of deleted: the line is still covered
+          python3 -I .github/scripts/weaken-price-test.py
+          pit 08-weak-test-test-strength-95 -DtestStrengthThreshold=95
+          cp target/pit-reports/mutations.xml weak-test-mutations.xml
+          check 09-weak-test-ratchet python3 -I .github/scripts/mutation-ratchet.py baseline-mutations.xml weak-test-mutations.xml
+          git checkout -- src/test/java/io/github/astrapi69/mutantenjagd/PriceCalculatorTest.java
+
+          # 4: new code with a good test: the ratchet must stay green
+          python3 -I .github/scripts/add-tested-method.py
+          pit 10-new-code-all
+          cp target/pit-reports/mutations.xml new-code-mutations.xml
+          check 11-new-code-ratchet python3 -I .github/scripts/mutation-ratchet.py baseline-mutations.xml new-code-mutations.xml
+
+          # 5: only the classes that differ from the last commit
+          changed=$(python3 -I .github/scripts/changed-classes.py HEAD)
+          echo "changed classes: ${changed}" | tee -a results.txt
+          pit 12-new-code-changed-classes-only "-DtargetClasses=${changed}"
+          cp target/pit-reports/mutations.xml changed-classes-mutations.xml
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chapter-08
+          path: |
+            console-*.log
+            results.txt
+            *-mutations.xml
+          if-no-files-found: warn
