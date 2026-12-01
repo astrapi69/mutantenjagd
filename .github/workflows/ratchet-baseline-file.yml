@@ -1,0 +1,117 @@
+name: Ratchet with a baseline file experiment
+
+# Measures what chapter 8 says about the ratchet that compares with a file in the
+# repository: what the check prints and how it exits after a test class was deleted,
+# after a test was weakened and after new tested code was added, and what the update
+# of the file looks like as a diff. All scenarios run one after the other on one
+# machine. Lives only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/ratchet-baseline-file"
+
+permissions:
+  contents: read
+
+jobs:
+  ratchet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          mvn -B -ntp --version | tee out/versions.txt
+
+      - name: Scenarios
+        run: |
+          # no -e: the check is meant to fail in the scenarios, and its exit code is the result
+          set +e -uo pipefail
+          : > out/results.txt
+          pit() {
+            name="$1"
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML 2>&1 | tee "out/console-${name}-pit.log"
+            echo "${name} | pit | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage" "out/console-${name}-pit.log" | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+          }
+          ratchet() {
+            name="$1"; shift
+            python3 -I .github/scripts/mutation-ratchet.py "$@" > "out/ratchet-${name}.txt" 2>&1
+            echo "${name} | mutation-ratchet.py $* | exit $?" | tee -a out/results.txt
+            sed "s/^/${name} | ratchet: /" "out/ratchet-${name}.txt" | tee -a out/results.txt
+          }
+          restore() {
+            git checkout -- src mutation-baseline.txt
+            git clean -fdq src
+          }
+
+          # 1: the project as it is
+          pit 01-unchanged
+          ratchet 01-unchanged-check check target/pit-reports/mutations.xml mutation-baseline.txt
+
+          # 2: somebody deletes a test class by accident
+          rm src/test/java/io/github/astrapi69/mutantenjagd/PriceCalculatorTest.java
+          pit 02-test-class-deleted
+          ratchet 02-test-class-deleted-check check target/pit-reports/mutations.xml mutation-baseline.txt
+          restore
+
+          # 3: a test is weakened instead of deleted: the line is still covered
+          python3 -I .github/scripts/weaken-price-test.py
+          pit 03-test-weakened
+          ratchet 03-test-weakened-check check target/pit-reports/mutations.xml mutation-baseline.txt
+          restore
+
+          # 4: new code with a good test: the check fails until the file is updated
+          python3 -I .github/scripts/add-tested-method.py
+          pit 04-new-tested-code
+          ratchet 04-new-tested-code-check check target/pit-reports/mutations.xml mutation-baseline.txt
+          ratchet 04-new-tested-code-update update target/pit-reports/mutations.xml mutation-baseline.txt
+          git diff -- mutation-baseline.txt > out/diff-04-new-tested-code-baseline.txt
+          sed "s/^/04-new-tested-code | diff of the file: /" out/diff-04-new-tested-code-baseline.txt | tee -a out/results.txt
+          ratchet 04-new-tested-code-check-after-update check target/pit-reports/mutations.xml mutation-baseline.txt
+          restore
+
+          # 5: fails closed: no report, no file
+          ratchet 05-no-report check target/pit-reports/no-such-report.xml mutation-baseline.txt
+          ratchet 05-no-file check target/pit-reports/mutations.xml no-such-file.txt
+          wc -l .github/scripts/mutation-ratchet.py mutation-baseline.txt | sed "s/^/lines | /" | tee -a out/results.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat out/results.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # The reports as text in the log as well: a session that cannot download artifacts reads
+      # them from there (base64 of a tar.gz between the two marker lines)
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/ratchet-*.txt out/diff-*.txt out/mutations-*.xml
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ratchet-baseline-file
+          path: out
+          if-no-files-found: warn
