@@ -1,0 +1,108 @@
+name: Chapter 11 experiment
+
+# Measures what chapter 11 says about tests written by an AI assistant. The package ai
+# holds three classes without tests. Under ai-tests/ are nine sets of generated tests:
+# three models, each asked in three ways (for 100 percent line coverage, without a goal,
+# and with the hint that mutation testing will check the tests). No set was run or
+# repaired before it was committed. For every set the workflow records whether it
+# compiles, how many tests run and fail, the line coverage and the mutants PIT detects.
+# All runs on one machine. Lives only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/chapter-11"
+
+permissions:
+  contents: read
+
+jobs:
+  generated-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          mvn -B -ntp --version | tee out/versions.txt
+
+      - name: Every set of generated tests
+        run: |
+          # no -e: a set that does not compile or has failing tests is a result
+          set +e -uo pipefail
+          package="io.github.astrapi69.mutantenjagd.ai"
+          target="src/test/java/io/github/astrapi69/mutantenjagd/ai"
+          : > out/results.txt
+          for set in $(ls ai-tests | sort); do
+            git checkout -- src
+            git clean -fdq src
+            mkdir -p "${target}"
+            cp "ai-tests/${set}"/*.java "${target}/"
+            tests=$(cat "ai-tests/${set}"/*.java | grep -cE "^\s*@(Test|ParameterizedTest|RepeatedTest)\b")
+            assertions=$(cat "ai-tests/${set}"/*.java | grep -oE "\bassert[A-Za-z]*\(" | wc -l)
+            lines=$(cat "ai-tests/${set}"/*.java | wc -l)
+            echo "${set} | source: ${lines} lines, ${tests} test methods, ${assertions} assertion calls" | tee -a out/results.txt
+
+            mvn -B -ntp clean test "-Dtest=${package}.*Test" -Dsurefire.failIfNoSpecifiedTests=false > "out/console-${set}-test.log" 2>&1
+            echo "${set} | mvn test | exit $?" | tee -a out/results.txt
+            grep -E "COMPILATION ERROR|^\[ERROR\] .*\.java:\[|Tests run:.*Fail|^\[ERROR\]   [A-Za-z]|^\[ERROR\] Failures:|^\[ERROR\] Errors:" "out/console-${set}-test.log" \
+              | tail -25 | sed "s/^/${set} | mvn test | /" | tee -a out/results.txt
+            if grep -q "COMPILATION ERROR" "out/console-${set}-test.log"; then
+              echo "${set} | does not compile, no PIT run" | tee -a out/results.txt
+              continue
+            fi
+
+            rm -rf target/pit-reports
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML \
+              "-DtargetClasses=${package}.*" "-DtargetTests=${package}.*" -DskipFailingTests=true > "out/console-${set}-pit.log" 2>&1
+            echo "${set} | pit | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|did not pass without mutation|Ran [0-9]+ tests" "out/console-${set}-pit.log" \
+              | sed "s/^/${set} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${set}.xml"
+              echo "${set} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+            else
+              echo "${set} | no mutations.xml written" | tee -a out/results.txt
+              tail -30 "out/console-${set}-pit.log" | sed "s/^/${set} | pit log | /" | tee -a out/results.txt
+            fi
+          done
+          git checkout -- src
+          git clean -fdq src
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat out/results.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # The reports as text in the log as well: a session that cannot download artifacts reads
+      # them from there (base64 of a tar.gz between the two marker lines)
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/mutations-*.xml out/console-*-test.log
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chapter-11
+          path: out
+          if-no-files-found: warn
