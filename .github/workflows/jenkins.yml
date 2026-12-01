@@ -1,0 +1,63 @@
+name: Jenkins experiment
+
+# Runs the Jenkins pipeline of chapter 8 in a real Jenkins: the official image in a
+# container on the runner, configured as code, with two pipeline jobs that read their
+# Jenkinsfile from this branch. One job is expected to succeed, the other to fail at the
+# threshold and still archive its report. Lives only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/jenkins"
+
+permissions:
+  contents: read
+
+jobs:
+  jenkins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the Jenkins image
+        run: docker build -t experiment-jenkins .github/jenkins 2>&1 | tail -20
+
+      - name: Start Jenkins
+        run: |
+          docker run -d --name jenkins -p 8080:8080 experiment-jenkins
+          for attempt in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/json || true)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          echo "Jenkins answered with HTTP $code"
+          curl -s -I http://localhost:8080/api/json | grep -i '^x-jenkins:' | tee jenkins-version.txt
+          curl -s 'http://localhost:8080/pluginManager/api/json?depth=1&tree=plugins%5BshortName,version%5D' \
+            | python3 -I -c 'import json,sys
+          wanted = ("workflow-aggregator", "workflow-job", "pipeline-model-definition", "git", "configuration-as-code", "job-dsl")
+          for p in sorted(json.load(sys.stdin)["plugins"], key=lambda p: p["shortName"]):
+              if p["shortName"] in wanted:
+                  print(p["shortName"], p["version"])' | tee jenkins-plugins.txt
+          docker exec jenkins mvn --version | head -3 | tee jenkins-maven.txt
+
+      - name: Run the two pipelines
+        run: |
+          : > jenkins-results.txt
+          bash .github/jenkins/run-job.sh mutantenjagd
+          bash .github/jenkins/run-job.sh mutantenjagd-red
+
+      - name: Jenkins log
+        if: always()
+        run: docker logs jenkins > jenkins-log.txt 2>&1 || true
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jenkins
+          path: |
+            jenkins-*.txt
+            jenkins-*.json
+          if-no-files-found: warn

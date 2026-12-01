@@ -1,0 +1,34 @@
+# Configuration as code for the experiment Jenkins: no login (it lives for one workflow
+# run inside the runner) and two pipeline jobs that read their Jenkinsfile from this
+# repository, as a team would set it up.
+jenkins:
+  numExecutors: 2
+  authorizationStrategy: unsecured
+jobs:
+  - script: |
+      pipelineJob('mutantenjagd') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/astrapi69/mutantenjagd.git') }
+                branch('experiment/jenkins')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
+      pipelineJob('mutantenjagd-red') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/astrapi69/mutantenjagd.git') }
+                branch('experiment/jenkins')
+              }
+            }
+            scriptPath('Jenkinsfile.red')
+          }
+        }
+      }
