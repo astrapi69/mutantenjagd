@@ -64,3 +64,18 @@ The workflow `Mutation testing` runs on every pull request and on every push
 to `main`. It can also be started by hand, with a value for `mutators` (for
 example `STRONGER`). The report is attached to the run as the artifact
 `pit-report`, as HTML and as XML.
+
+## Scripts for the pipeline
+
+Chapter 8 of the book uses two small scripts under `.github/scripts/`:
+
+- `mutation-ratchet.py <baseline mutations.xml> <current mutations.xml>` fails
+  when a mutant that the baseline report detected is no longer detected, and
+  names it. New mutants are listed and do not fail the check.
+- `changed-classes.py <base ref>` prints the classes that differ from a base
+  commit as a value for `targetClasses`, so that PIT mutates only those:
+
+      changed=$(python3 .github/scripts/changed-classes.py origin/main)
+      mvn test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=${changed}"
+
+Both were measured on the branch `experiment/chapter-08` (run 46684596430).
