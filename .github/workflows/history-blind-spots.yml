@@ -99,6 +99,17 @@ jobs:
             echo '```'
           } >> "${GITHUB_STEP_SUMMARY}"
 
+      # The reports as text in the log as well: a session that cannot download artifacts reads
+      # them from there (base64 of a tar.gz between the two marker lines)
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/compare-*.txt out/mutations-*.xml
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
       - name: Upload the output
         if: always()
         uses: actions/upload-artifact@v7
