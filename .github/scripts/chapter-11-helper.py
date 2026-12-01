@@ -1,13 +1,13 @@
 """Chapter 11 experiment: two small changes the workflow makes between measurements.
 
 Usage: chapter-11-helper.py disable-failing-sonnet-tests <directory of a sonnet set>
-       chapter-11-helper.py remove-deviations
+       chapter-11-helper.py remove-deviations <aibug|ainodoc>
 
 disable-failing-sonnet-tests puts @Disabled on the one test method of the set that failed
 in run 46716966591, so that PIT, which demands a green suite, can measure the rest.
 
-remove-deviations turns the three classes of the package aibug back into what their Javadoc
-says: free shipping from 10000 cents, at least twelve characters, silver from 1000 points.
+remove-deviations turns the three classes of the package aibug, or of its copy without
+Javadoc ainodoc, back into what the Javadoc of aibug says: free shipping from 10000 cents, at least twelve characters, silver from 1000 points.
 A generated test that fails after it had pinned the deviation.
 """
 import os
@@ -24,7 +24,7 @@ DEVIATIONS = {
     "PasswordPolicy.java": ("password.length() < 11", "password.length() < 12"),
     "LoyaltyPoints.java": ("if (points >= 500) {", "if (points >= 1_000) {"),
 }
-AIBUG = "src/main/java/io/github/astrapi69/mutantenjagd/aibug/"
+MAIN = "src/main/java/io/github/astrapi69/mutantenjagd/"
 
 
 def replace_once(path, old, new):
@@ -51,9 +51,9 @@ if len(sys.argv) == 3 and sys.argv[1] == "disable-failing-sonnet-tests":
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
     print("disabled", method, "in", path)
-elif len(sys.argv) == 2 and sys.argv[1] == "remove-deviations":
+elif len(sys.argv) == 3 and sys.argv[1] == "remove-deviations" and sys.argv[2] in ("aibug", "ainodoc"):
     for name, (deviation, documented) in DEVIATIONS.items():
-        replace_once(AIBUG + name, deviation, documented)
-        print("removed the deviation in", AIBUG + name)
+        replace_once(MAIN + sys.argv[2] + "/" + name, deviation, documented)
+        print("removed the deviation in", MAIN + sys.argv[2] + "/" + name)
 else:
-    sys.exit("usage: chapter-11-helper.py disable-failing-sonnet-tests <directory> | remove-deviations")
+    sys.exit("usage: chapter-11-helper.py disable-failing-sonnet-tests <directory> | remove-deviations <aibug|ainodoc>")

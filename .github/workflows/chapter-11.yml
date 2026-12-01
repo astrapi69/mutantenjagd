@@ -113,8 +113,21 @@ jobs:
             unit_tests "3-${set}-against-the-deviating-classes" "${dir}" aibug
             pit "3-${set}-against-the-deviating-classes" aibug
             restore
-            python3 -I .github/scripts/chapter-11-helper.py remove-deviations > /dev/null
+            python3 -I .github/scripts/chapter-11-helper.py remove-deviations aibug > /dev/null
             unit_tests "3-${set}-against-the-documented-behaviour" "${dir}" aibug
+          done
+
+          # Part 4: the package ainodoc holds the deviating classes without their Javadoc, so
+          # the code is the only description of what is right. Three sets were written for it.
+          for dir in ai-tests-nodoc/*/; do
+            set=$(basename "${dir}")
+            restore
+            source_numbers "4-${set}" "${dir}"
+            unit_tests "4-${set}-against-the-deviating-classes" "${dir}" ainodoc
+            pit "4-${set}-against-the-deviating-classes" ainodoc
+            restore
+            python3 -I .github/scripts/chapter-11-helper.py remove-deviations ainodoc > /dev/null
+            unit_tests "4-${set}-against-the-documented-behaviour" "${dir}" ainodoc
           done
           restore
 
