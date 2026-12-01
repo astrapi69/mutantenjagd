@@ -3,9 +3,11 @@ name: Chapter 11 experiment
 # Measures what chapter 11 says about tests written by an AI assistant. The package ai
 # holds three classes without tests. Under ai-tests/ are nine sets of generated tests:
 # three models, each asked in three ways (for 100 percent line coverage, without a goal,
-# and with the hint that mutation testing will check the tests). No set was run or
-# repaired before it was committed. For every set the workflow records whether it
-# compiles, how many tests run and fail, the line coverage and the mutants PIT detects.
+# and with the hint that mutation testing will check the tests). Under ai-tests-bug/ are
+# six sets for the package aibug, the same classes with one deviation from their Javadoc
+# each. No set was run or repaired before it was committed. For every set the workflow
+# records whether it compiles, how many tests run and fail, the line coverage and the
+# mutants PIT detects, and for aibug which tests found a deviation and which pinned one.
 # All runs on one machine. Lives only on an experiment branch.
 
 on:
@@ -40,44 +42,81 @@ jobs:
         run: |
           # no -e: a set that does not compile or has failing tests is a result
           set +e -uo pipefail
-          package="io.github.astrapi69.mutantenjagd.ai"
-          target="src/test/java/io/github/astrapi69/mutantenjagd/ai"
+          base="io.github.astrapi69.mutantenjagd"
           : > out/results.txt
-          for set in $(ls ai-tests | sort); do
+          restore() {
             git checkout -- src
             git clean -fdq src
+          }
+          # unit tests of one set: name, directory of the set, package
+          unit_tests() {
+            name="$1"; dir="$2"; package="$3"
+            target="src/test/java/io/github/astrapi69/mutantenjagd/${package}"
             mkdir -p "${target}"
-            cp "ai-tests/${set}"/*.java "${target}/"
-            tests=$(cat "ai-tests/${set}"/*.java | grep -cE "^\s*@(Test|ParameterizedTest|RepeatedTest)\b")
-            assertions=$(cat "ai-tests/${set}"/*.java | grep -oE "\bassert[A-Za-z]*\(" | wc -l)
-            lines=$(cat "ai-tests/${set}"/*.java | wc -l)
-            echo "${set} | source: ${lines} lines, ${tests} test methods, ${assertions} assertion calls" | tee -a out/results.txt
-
-            mvn -B -ntp clean test "-Dtest=${package}.*Test" -Dsurefire.failIfNoSpecifiedTests=false > "out/console-${set}-test.log" 2>&1
-            echo "${set} | mvn test | exit $?" | tee -a out/results.txt
-            grep -E "COMPILATION ERROR|^\[ERROR\] .*\.java:\[|Tests run:.*Fail|^\[ERROR\]   [A-Za-z]|^\[ERROR\] Failures:|^\[ERROR\] Errors:" "out/console-${set}-test.log" \
-              | tail -25 | sed "s/^/${set} | mvn test | /" | tee -a out/results.txt
-            if grep -q "COMPILATION ERROR" "out/console-${set}-test.log"; then
-              echo "${set} | does not compile, no PIT run" | tee -a out/results.txt
-              continue
-            fi
-
+            cp "${dir}"/*.java "${target}/"
+            mvn -B -ntp clean test "-Dtest=${base}.${package}.*Test" -Dsurefire.failIfNoSpecifiedTests=false > "out/console-${name}-test.log" 2>&1
+            echo "${name} | mvn test | exit $?" | tee -a out/results.txt
+            grep -E "COMPILATION ERROR|^\[ERROR\] .*\.java:\[|Tests run:.*Fail|^\[ERROR\]   [A-Za-z]" "out/console-${name}-test.log" \
+              | grep -v " -- in " | tail -25 | sed "s/^/${name} | mvn test | /" | tee -a out/results.txt
+          }
+          # PIT on the tests that are in src/test now: name, package
+          pit() {
+            name="$1"; package="$2"
             rm -rf target/pit-reports
             mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML \
-              "-DtargetClasses=${package}.*" "-DtargetTests=${package}.*" -DskipFailingTests=true > "out/console-${set}-pit.log" 2>&1
-            echo "${set} | pit | exit $?" | tee -a out/results.txt
-            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|did not pass without mutation|Ran [0-9]+ tests" "out/console-${set}-pit.log" \
-              | sed "s/^/${set} | pit | /" | tee -a out/results.txt
+              "-DtargetClasses=${base}.${package}.*" "-DtargetTests=${base}.${package}.*" > "out/console-${name}-pit.log" 2>&1
+            echo "${name} | pit | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|did not pass without mutation" "out/console-${name}-pit.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
             if [ -f target/pit-reports/mutations.xml ]; then
-              cp target/pit-reports/mutations.xml "out/mutations-${set}.xml"
-              echo "${set} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              echo "${name} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
             else
-              echo "${set} | no mutations.xml written" | tee -a out/results.txt
-              tail -30 "out/console-${set}-pit.log" | sed "s/^/${set} | pit log | /" | tee -a out/results.txt
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
             fi
+          }
+          source_numbers() {
+            name="$1"; dir="$2"
+            tests=$(cat "${dir}"/*.java | grep -cE "^\s*@(Test|ParameterizedTest|RepeatedTest)\b")
+            assertions=$(cat "${dir}"/*.java | grep -oE "\bassert[A-Za-z]*\(" | wc -l)
+            echo "${name} | source: $(cat "${dir}"/*.java | wc -l) lines, ${tests} test methods, ${assertions} assertion calls" | tee -a out/results.txt
+          }
+
+          # Part 1: the nine sets for the three classes of the package ai, as they were written
+          for dir in ai-tests/*/; do
+            set=$(basename "${dir}")
+            restore
+            source_numbers "1-${set}" "${dir}"
+            unit_tests "1-${set}" "${dir}" ai
+            pit "1-${set}" ai
           done
-          git checkout -- src
-          git clean -fdq src
+
+          # Part 2: the three sets of one model had one failing test each (run 46716966591), and
+          # PIT demands a green suite. The same sets with that one test disabled.
+          for set in sonnet-coverage sonnet-mutation sonnet-neutral; do
+            restore
+            mkdir -p "${RUNNER_TEMP}/sets/${set}"
+            cp "ai-tests/${set}"/*.java "${RUNNER_TEMP}/sets/${set}/"
+            python3 -I .github/scripts/chapter-11-helper.py disable-failing-sonnet-tests "${RUNNER_TEMP}/sets/${set}" | sed "s/^/2-${set} | /" | tee -a out/results.txt
+            unit_tests "2-${set}-one-test-disabled" "${RUNNER_TEMP}/sets/${set}" ai
+            pit "2-${set}-one-test-disabled" ai
+          done
+
+          # Part 3: the package aibug holds the same three classes, each with one deviation from
+          # its Javadoc. Six sets were written for them. A test that fails against the deviating
+          # class follows the documentation and has found the deviation. A test that fails once
+          # the deviation is removed had pinned it.
+          for dir in ai-tests-bug/*/; do
+            set=$(basename "${dir}")
+            restore
+            source_numbers "3-${set}" "${dir}"
+            unit_tests "3-${set}-against-the-deviating-classes" "${dir}" aibug
+            pit "3-${set}-against-the-deviating-classes" aibug
+            restore
+            python3 -I .github/scripts/chapter-11-helper.py remove-deviations > /dev/null
+            unit_tests "3-${set}-against-the-documented-behaviour" "${dir}" aibug
+          done
+          restore
 
       - name: Summary
         if: always()
@@ -93,7 +132,7 @@ jobs:
       - name: Reports into the log
         if: always()
         run: |
-          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/mutations-*.xml out/console-*-test.log
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/mutations-*.xml out/console-*-test.log out/console-*-pit.log
           sha256sum "${RUNNER_TEMP}/reports.tar.gz"
           echo "BEGIN-REPORTS-BASE64"
           base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
