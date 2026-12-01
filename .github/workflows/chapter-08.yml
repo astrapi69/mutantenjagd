@@ -33,7 +33,8 @@ jobs:
 
       - name: Scenarios
         run: |
-          set -uo pipefail
+          # no -e: several scenarios are meant to fail, and their exit code is the result
+          set +e -uo pipefail
           : > results.txt
           pit() {
             name="$1"; shift
