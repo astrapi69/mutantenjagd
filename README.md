@@ -79,3 +79,10 @@ Chapter 8 of the book uses two small scripts under `.github/scripts/`:
       mvn test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=${changed}"
 
 Both were measured on the branch `experiment/chapter-08` (run 46684596430).
+
+## Jenkins
+
+`Jenkinsfile` is the pipeline of chapter 8: the tests, PIT with a threshold, and
+the report archived also after a red build. It uses no plugin for PIT, only Maven
+and `archiveArtifacts`. It was run in Jenkins 2.580.3 on the branch
+`experiment/jenkins` (tag `chapter-08-jenkins`, run 46689085347).
