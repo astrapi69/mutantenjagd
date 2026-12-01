@@ -1,0 +1,160 @@
+name: Chapter 9 experiment
+
+# Measures what chapter 9 says about introducing mutation testing into legacy code. The
+# package legacy stands for an old project: one class with a good test, one with weak
+# tests, one without any. The scenarios show what a percentage threshold, maxSurviving
+# and the ratchet with a baseline file each do with that state, with damage, with an
+# exchange of one mutant for another, with a cleaned-up class and with new code. All
+# runs on one machine, PIT limited to the package legacy. Lives only on an experiment
+# branch.
+
+on:
+  push:
+    branches:
+      - "experiment/chapter-09"
+
+permissions:
+  contents: read
+
+jobs:
+  legacy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          mvn -B -ntp --version | tee out/versions.txt
+
+      - name: Scenarios
+        run: |
+          # no -e: thresholds and checks are meant to fail in several scenarios, and the exit
+          # code is the result
+          set +e -uo pipefail
+          legacy="io.github.astrapi69.mutantenjagd.legacy.*"
+          baseline="out/legacy-baseline.txt"
+          : > out/results.txt
+          pit() {
+            name="$1"; shift
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" 2>&1 | tee "out/console-${name}.log"
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|Mutation score of|surviving mutants" "out/console-${name}.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+            fi
+          }
+          ratchet() {
+            name="$1"; shift
+            python3 -I .github/scripts/mutation-ratchet.py "$@" > "out/ratchet-${name}.txt" 2>&1
+            echo "${name} | mutation-ratchet.py $* | exit $?" | tee -a out/results.txt
+            sed "s/^/${name} | ratchet: /" "out/ratchet-${name}.txt" | tee -a out/results.txt
+          }
+          scenario() {
+            git checkout -- src
+            git clean -fdq src
+            if [ "$1" != "none" ]; then
+              python3 -I .github/scripts/chapter-09-scenario.py "$1" | sed "s/^/$1 | change: /" | tee -a out/results.txt
+            fi
+          }
+          report=target/pit-reports/mutations.xml
+
+          # 1: the first run on the legacy package, and two percentage thresholds
+          scenario none
+          pit 01-first-run "-DtargetClasses=${legacy}"
+          undetected=$(grep -c "detected='false'" "${report}")
+          echo "01-first-run | undetected mutants: ${undetected}" | tee -a out/results.txt
+          pit 01a-threshold-80 "-DtargetClasses=${legacy}" -DmutationThreshold=80
+          pit 01b-threshold-30 "-DtargetClasses=${legacy}" -DmutationThreshold=30
+          pit 01c-max-surviving-as-found "-DtargetClasses=${legacy}" "-DmaxSurviving=${undetected}"
+
+          # 2: freeze the state: the baseline file of what is detected today
+          ratchet 02-freeze update "${report}" "${baseline}"
+          cp "${baseline}" out/legacy-baseline-01-frozen.txt
+          ratchet 02-check-unchanged check "${report}" "${baseline}"
+
+          # 3: damage: the one good test class is deleted
+          scenario test-class-deleted
+          pit 03-test-class-deleted-threshold-30 "-DtargetClasses=${legacy}" -DmutationThreshold=30
+          pit 03a-test-class-deleted-max-surviving "-DtargetClasses=${legacy}" "-DmaxSurviving=${undetected}"
+          ratchet 03-test-class-deleted-check check "${report}" "${baseline}"
+
+          # 4: an exchange: one test a little better, another a little worse
+          scenario one-better-one-worse
+          pit 04-exchange-threshold-30 "-DtargetClasses=${legacy}" -DmutationThreshold=30
+          pit 04a-exchange-max-surviving "-DtargetClasses=${legacy}" "-DmaxSurviving=${undetected}"
+          ratchet 04-exchange-check check "${report}" "${baseline}"
+
+          # 5: whoever touches a class cleans up its tests: the baseline grows
+          scenario touched-class-cleaned-up
+          pit 05-cleaned-up "-DtargetClasses=${legacy}"
+          ratchet 05-cleaned-up-check check "${report}" "${baseline}"
+          cp "${baseline}" out/legacy-baseline-before-clean-up.txt
+          ratchet 05-cleaned-up-update update "${report}" "${baseline}"
+          diff out/legacy-baseline-before-clean-up.txt "${baseline}" > out/diff-05-baseline.txt
+          sed "s/^/05-cleaned-up | diff of the baseline: /" out/diff-05-baseline.txt | tee -a out/results.txt
+          ratchet 05-cleaned-up-check-after-update check "${report}" "${baseline}"
+          cp out/legacy-baseline-01-frozen.txt "${baseline}"
+
+          # 6: new code with a weak test: what the ratchet says, and what a run on the changed
+          # classes with a threshold says
+          scenario new-code-weak-test
+          git add -N src
+          pit 06-new-code-weak-test "-DtargetClasses=${legacy}"
+          ratchet 06-new-code-weak-test-check check "${report}" "${baseline}"
+          changed=$(python3 -I .github/scripts/changed-classes.py HEAD)
+          echo "06-new-code-weak-test | changed classes: ${changed}" | tee -a out/results.txt
+          pit 06a-new-code-weak-test-changed-classes-threshold-80 "-DtargetClasses=${changed}" -DmutationThreshold=80
+          git reset -q
+
+          # 7: new code with a good test
+          scenario new-code-good-test
+          git add -N src
+          pit 07-new-code-good-test "-DtargetClasses=${legacy}"
+          ratchet 07-new-code-good-test-check check "${report}" "${baseline}"
+          changed=$(python3 -I .github/scripts/changed-classes.py HEAD)
+          echo "07-new-code-good-test | changed classes: ${changed}" | tee -a out/results.txt
+          pit 07a-new-code-good-test-changed-classes-threshold-80 "-DtargetClasses=${changed}" -DmutationThreshold=80
+          git reset -q
+
+          # 8: the class without tests left out: the score rises and no test got better
+          scenario none
+          pit 08-untested-class-excluded "-DtargetClasses=${legacy}" "-DexcludedClasses=io.github.astrapi69.mutantenjagd.legacy.InvoiceNumber"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat out/results.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # The reports as text in the log as well: a session that cannot download artifacts reads
+      # them from there (base64 of a tar.gz between the two marker lines)
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/ratchet-*.txt out/diff-*.txt out/legacy-baseline-*.txt out/mutations-*.xml
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chapter-09
+          path: out
+          if-no-files-found: warn
