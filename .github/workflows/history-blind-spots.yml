@@ -1,0 +1,108 @@
+name: History blind spots experiment
+
+# Does PIT's incremental analysis (the history) notice a test that was deleted, weakened
+# directly or weakened indirectly? A baseline run writes a history. Every scenario then
+# starts from the restored sources, makes exactly one change and runs PIT twice on the
+# same machine: in full without history, and incrementally from the baseline history.
+# The two XML reports are compared mutant by mutant: where they differ, the history
+# reused a result that no longer holds. Lives only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/history-blind-spots"
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          mvn -B -ntp --version | tee out/versions.txt
+
+      - name: Scenarios
+        run: |
+          # no -e: a comparison that finds a difference exits with 1, and that is the result
+          set +e -uo pipefail
+          hist="${RUNNER_TEMP}/pit-history"
+          mkdir -p "${hist}"
+          : > out/results.txt
+          pit() {
+            name="$1"; shift
+            start=$(date +%s)
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" 2>&1 | tee "out/console-${name}.log"
+            code=$?
+            echo "${name} | exit ${code} | seconds $(( $(date +%s) - start )) | args $*" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Ran [0-9]+ tests|Incremental analysis|Mutations with no coverage|Test strength" "out/console-${name}.log" \
+              | sed "s/^/${name} | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+            else
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
+            fi
+          }
+          restore() {
+            git checkout -- src pom.xml
+            git clean -fdq src
+            git status --short -- src pom.xml | sed "s/^/not restored: /" | tee -a out/results.txt
+          }
+
+          pit 00-baseline "-DhistoryOutputFile=${hist}/baseline.bin"
+          ls -l "${hist}" | tee -a out/results.txt
+          baseline_sum=$(sha256sum "${hist}/baseline.bin" | cut -d" " -f1)
+          echo "baseline history sha256 ${baseline_sum}" | tee -a out/results.txt
+
+          number=0
+          for scenario in control test-class-deleted test-weakened-directly test-weakened-through-helper \
+                          production-dependency-moved timeout-test-deleted timeout-test-weakened \
+                          new-test-kills-survivor; do
+            number=$(( number + 1 ))
+            id="$(printf "%02d" "${number}")-${scenario}"
+            restore
+            python3 -I .github/scripts/history-scenario.py "${scenario}" | sed "s/^/${id} | change: /" | tee -a out/results.txt
+            git status --short -- src pom.xml | sed "s/^/${id} | working tree: /" | tee -a out/results.txt
+            pit "${id}-full"
+            pit "${id}-incremental" "-DhistoryInputFile=${hist}/baseline.bin" "-DhistoryOutputFile=${hist}/out-${scenario}.bin"
+            now_sum=$(sha256sum "${hist}/baseline.bin" | cut -d" " -f1)
+            if [ "${now_sum}" != "${baseline_sum}" ]; then
+              echo "${id} | THE BASELINE HISTORY CHANGED: ${now_sum}" | tee -a out/results.txt
+            fi
+            python3 -I .github/scripts/compare-mutations.py "out/mutations-${id}-full.xml" "out/mutations-${id}-incremental.xml" \
+              > "out/compare-${id}.txt" 2>&1
+            echo "${id} | compare full with incremental | exit $?" | tee -a out/results.txt
+            sed "s/^/${id} | compare: /" "out/compare-${id}.txt" | tee -a out/results.txt
+          done
+          restore
+          cp "${hist}"/*.bin out/
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat out/results.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: history-blind-spots
+          path: out
+          if-no-files-found: warn

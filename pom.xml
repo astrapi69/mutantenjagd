@@ -49,6 +49,12 @@
                         <artifactId>pitest-junit5-plugin</artifactId>
                         <version>${pitest.junit5.version}</version>
                     </dependency>
+                    <!-- Experiment branch only: since PIT 1.23.0 the history analysis is a plugin of its own -->
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-history-plugin</artifactId>
+                        <version>0.0.1</version>
+                    </dependency>
                 </dependencies>
             </plugin>
         </plugins>
