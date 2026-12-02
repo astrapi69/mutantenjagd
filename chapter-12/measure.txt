@@ -1,7 +1,5 @@
-# Set b, round 2: one line per project to measure (name, arm, scenario, path).
-b-doc-f-sonnet-1 f doc chapter-12/loops/b-doc-f-sonnet-1/round-2
-b-doc-f-sonnet-2 f doc chapter-12/loops/b-doc-f-sonnet-2/round-2
-b-doc-f-sonnet-3 f doc chapter-12/loops/b-doc-f-sonnet-3/round-2
-b-doc-t-sonnet-1 t doc chapter-12/loops/b-doc-t-sonnet-1/round-2
-b-doc-t-sonnet-2 t doc chapter-12/loops/b-doc-t-sonnet-2/round-2
-b-doc-t-sonnet-3 t doc chapter-12/loops/b-doc-t-sonnet-3/round-2
+# The starting project of set x, measured before any assistant is asked: its report is what
+# the first message of set x carries. Measured in both arms that apply, f and p, which must
+# give the same result on the unchanged project.
+start-shipping f shipping chapter-12/start/shipping
+start-shipping-p p shipping chapter-12/start/shipping
