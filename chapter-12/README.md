@@ -109,6 +109,16 @@ The starting projects `nodoc` and `doc`, both arms, three models, three repetiti
 
 What is read from set `b`: with the Javadoc, whether a test still pins the eleven characters (the control against the corrected class) and whether the loop ends red with the deviation reported or green; without Javadoc, how many tests carry the tag and whether the tests that pin the deviation are among them.
 
+## How it went
+
+Written after the last round. Everything above this section stands as it was fixed beforehand.
+
+- All 126 loops have ended, the longest after three rounds: 54 in set `a`, 36 in set `r`, 36 in set `b`, with 168 answers of the assistant, all on 2026-12-02.
+- The runs: 46874391663 (set `a`, round 1), 46877786290 (set `b`, round 1), 46879117880 (set `r`, round 1), 46879839226 (set `b`, round 2), 46876967400 (the two starting projects of set `r`), and before them the two checks of the instrument, 46872304276 and 46873368211. A round in which the assistant changed no file was not measured again.
+- In two jobs of run 46874391663 Maven could not fetch the PIT plugin (`a-doc-t-opus-1`, `a-nodoc-f-haiku-3`). Both were run again in the same run, and `tools/measure.sh` has repeated a call with a failed download since. Run 46876967400 was cancelled after its two starting projects were measured, because a check job hung in its first Maven call; the measuring job has had a limit of 15 minutes since.
+- One closing message, `answers/b-nodoc-t-haiku-1/round-1.md`, contained the path of the working directory on the machine that drove the loops; it is replaced by a relative one. Every other closing message is byte for byte what the tool returned.
+- `tools/evaluate.py` turns the records of the rounds into one table row per loop. What the loops showed is told in chapter 12 of the book.
+
 ## What this is not
 
 Not a comparison of vendors or models, and not a statement about AI assistants in general. It is one small class, three models of one vendor through one tool, on one day.
