@@ -23,3 +23,20 @@ Every job is one Maven call on a named commit. A job stays green whatever Maven 
 | o14-independent-test | the control for o13 | this branch | the same mutants survive |
 
 Not predicted means: there is no expectation the result could contradict; the result is reported as found.
+
+## First run
+
+Run 46920016722 on commit 4752fbe. Thirteen expectations held. For o12 nothing was predicted: the three rows kill 4 of 4 mutants. One expectation did not hold:
+
+- **o13-dependent-test:** `mvn test` is green, and PIT reports 3 mutants as survived and 1 without coverage, the same as the control o14. The dependent test did not fail when PIT ran it, so no mutant was counted as killed.
+
+A reading of the plugin's source explains it (pitest-junit5-plugin, tag 1.2.3, `JUnit5TestUnitFinder.findTestUnits`): to find the tests of a class, the plugin executes the whole class once. In the JVM that tests a mutant, the first test has therefore already run when the second one is run alone, and the state it needs is there. That the process testing the mutants goes through this method is inferred from the result, not read in the source.
+
+## Second design, written before its run
+
+The state is now set in another test class.
+
+| Job | Statement | Measured on | Expected before the run |
+|---|---|---|---|
+| o16-state-user-alone | `BStateUserTest` passes only after `AStateSetterTest` | this branch | `mvn test` with this class alone fails: one failure |
+| o15-dependent-across-classes | Chapter 3: a test that depends on a test of another class | this branch, class `Notifier` | `mvn test` in alphabetical order is green. PIT then does one of two things, and which one is not predicted: it stops because `BStateUserTest` fails without a mutation, or it reports the three covered mutants of `Notifier` as killed although no test checks what the method returns |

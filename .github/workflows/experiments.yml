@@ -99,6 +99,16 @@ jobs:
             ref: ""
             pom: ""
             goals: "test -Dtest=OrderIndependentTest org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Notifier -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.OrderIndependentTest -DoutputFormats=HTML,XML"
+          # Chapter 3, second design: the state is set in another test class
+          - id: o15-dependent-across-classes
+            ref: ""
+            pom: ""
+            goals: "test -Dtest=AStateSetterTest,BStateUserTest -Dsurefire.runOrder=alphabetical org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Notifier -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.AStateSetterTest,io.github.astrapi69.mutantenjagd.experiment.BStateUserTest -DoutputFormats=HTML,XML"
+          # Chapter 3, second design, the user class alone
+          - id: o16-state-user-alone
+            ref: ""
+            pom: ""
+            goals: "test -Dtest=BStateUserTest"
     steps:
       - name: Checkout the experiment branch
         uses: actions/checkout@v7
