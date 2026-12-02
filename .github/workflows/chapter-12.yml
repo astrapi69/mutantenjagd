@@ -1,0 +1,82 @@
+name: Chapter 12 experiment
+
+# Measures what chapter 12 says about an AI assistant in a feedback loop. The assistant gets
+# a class and the request to bring it to 100 percent killed mutants. It can run nothing: after
+# each of its answers this workflow runs the tests and PIT on what it wrote, and the report
+# goes back to it for the next round. The file chapter-12/measure.txt names the projects of
+# the round that was pushed, one job each. Besides the report every job runs controls the
+# assistant never sees (chapter-12/tools/measure.sh says which). Lives only on an experiment
+# branch.
+
+on:
+  push:
+    branches:
+      - "experiment/chapter-12"
+    paths:
+      - "chapter-12/measure.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: The projects of this round
+        id: list
+        run: python3 -I chapter-12/tools/plan.py chapter-12/measure.txt >> "${GITHUB_OUTPUT}"
+
+  measure:
+    needs: plan
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      NAME: ${{ matrix.name }}
+      ARM: ${{ matrix.arm }}
+      SCENARIO: ${{ matrix.scenario }}
+      PROJECT: ${{ matrix.path }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: chapter-12/start/*/pom.xml
+
+      - name: Measure the project of the round
+        run: bash chapter-12/tools/measure.sh
+
+      - name: Versions
+        if: always()
+        run: mvn -B -ntp --version | tee out/versions.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### ${NAME}"
+            echo '```'
+            cat out/report.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: measure-${{ matrix.name }}
+          path: out
+          if-no-files-found: warn
