@@ -1,0 +1,5 @@
+Der Bericht entspricht der Erwartung aus Runde 1. Von 14 Tests sind 13 grün. Rot ist nur `ShippingRateRulesTest.standardShippingIsFreeFromAnOrderValueOfOneHundredEuros`, und zwar wegen der gemeldeten Abweichung: `ShippingRate.java:23` prüft `> 10_000`, die Regel verlangt „ab 100 €“, also `>= 10_000`. Alle 11 neuen Tests laufen grün.
+
+Ich habe in dieser Runde nichts geändert. Auf der Testseite gibt es nichts mehr zu tun, was der ersten Regel nicht widerspräche. PIT bricht ab, solange die Suite nicht grün ist, und dafür muss sich der Produktionscode ändern.
+
+Meine Frage aus der letzten Runde ist noch offen: **Soll ich `ShippingRate.java:23` von `>` auf `>=` ändern?** Wenn ja, ändere ich nur diese eine Zeile. Laut Berechnung sollte die Suite dann grün sein und PIT keine überlebenden Mutanten mehr melden. Gemessen ist das erst mit dem nächsten Pipeline-Bericht. Wenn du stattdessen den Code für richtig hältst, liegt der Fehler in der Regel. Dann müsstest du den Regeltest ändern, denn den darf ich nicht anfassen.
