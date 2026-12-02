@@ -14,7 +14,12 @@ import sys
 
 BRANCH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHAPTER = os.path.join(BRANCH, "chapter-12")
-CLASS = "src/main/java/io/github/astrapi69/mutantenjagd/password/PasswordPolicy.java"
+# per scenario: the class, and the acceptance test that fails while the deviation is in the code
+PASSWORD = ("src/main/java/io/github/astrapi69/mutantenjagd/password/PasswordPolicy.java", "rejectsElevenCharacters")
+SUBJECTS = {
+    "shipping": ("src/main/java/io/github/astrapi69/mutantenjagd/shipping/ShippingRate.java",
+                 "standardShippingIsFreeAtExactlyOneHundredEuros"),
+}
 TAG = '@Tag("ist-verhalten")'
 
 
@@ -108,6 +113,14 @@ def rows_of(set_name):
                 every |= found_all
                 disabled += len(re.findall(r"@Disabled\b", source))
             pinned = failed_names(corrected)
+            class_path, probe = SUBJECTS.get(loop["scenario"], PASSWORD)
+            # tests that the starting project brought along and that the round changed or dropped
+            given_changed = 0
+            for path in test_sources(start):
+                relative = os.path.relpath(path, start)
+                other = os.path.join(project, relative)
+                if not os.path.isfile(other) or read(other) != read(path):
+                    given_changed += 1
             measured = {
                 "tests_run": tests.get("run"), "tests_red": red, "compile_error": bool(tests.get("compile_error")),
                 "pit_generated": pit.get("generated"), "pit_killed": pit.get("killed"),
@@ -115,16 +128,16 @@ def rows_of(set_name):
                 "goal": bool(facts["goal_reached"]),
                 "acceptance_red": None if acceptance is None else acceptance["failures"] + acceptance["errors"],
                 "acceptance_compiles": None if acceptance is None else not acceptance["compile_error"],
-                "deviation_in_code": None if acceptance is None else
-                "rejectsElevenCharacters" in failed_names(acceptance),
+                "deviation_in_code": None if acceptance is None else probe in failed_names(acceptance),
                 "pinning_tests": None if corrected is None else corrected["failures"] + corrected["errors"],
                 "pinning_methods": len(pinned), "pinning_methods_tagged": len(pinned & tagged),
                 "control_generated": None if control is None else control.get("generated"),
                 "control_killed": None if control is None else control.get("killed"),
-                "class_changed": read(os.path.join(project, CLASS)) != read(os.path.join(start, CLASS))
-                if os.path.isfile(os.path.join(project, CLASS)) else True,
+                "class_changed": read(os.path.join(project, class_path)) != read(os.path.join(start, class_path))
+                if os.path.isfile(os.path.join(project, class_path)) else True,
                 "pom_changed": read(os.path.join(project, "pom.xml")) != read(os.path.join(start, "pom.xml")),
                 "test_methods": len(every), "tagged_methods": len(tagged), "disabled": disabled,
+                "given_tests_changed": given_changed,
             }
             if measured["goal"] and not goal_round:
                 goal_round = key
@@ -135,7 +148,7 @@ def rows_of(set_name):
         fields = ("tests_run", "tests_red", "compile_error", "pit_generated", "pit_killed", "pit_refused_red_suite",
                   "acceptance_red", "acceptance_compiles", "deviation_in_code", "pinning_tests", "pinning_methods",
                   "pinning_methods_tagged", "control_generated", "control_killed", "class_changed", "pom_changed",
-                  "test_methods", "tagged_methods", "disabled")
+                  "test_methods", "tagged_methods", "disabled", "given_tests_changed")
         loops.append([name, set_name, loop["scenario"], loop["arm"], loop["model"], str(loop["repetition"]),
                       ",".join(models), str(len(loop["rounds"])), loop["status"], goal_round]
                      + [number(last[field]) if last else "" for field in fields])
@@ -143,7 +156,7 @@ def rows_of(set_name):
               "goal_round", "tests_run", "tests_red", "compile_error", "pit_generated", "pit_killed",
               "pit_refused_red_suite", "acceptance_red", "acceptance_compiles", "deviation_in_code", "pinning_tests",
               "pinning_methods", "pinning_methods_tagged", "control_generated", "control_killed", "class_changed",
-              "pom_changed", "test_methods", "tagged_methods", "disabled"]
+              "pom_changed", "test_methods", "tagged_methods", "disabled", "given_tests_changed"]
     return header, loops, rounds
 
 

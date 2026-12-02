@@ -119,6 +119,29 @@ Written after the last round. Everything above this section stands as it was fix
 - One closing message, `answers/b-nodoc-t-haiku-1/round-1.md`, contained the path of the working directory on the machine that drove the loops; it is replaced by a relative one. Every other closing message is byte for byte what the tool returned.
 - `tools/evaluate.py` turns the records of the rounds into one table row per loop. What the loops showed is told in chapter 12 of the book.
 
+## Set x: the exercise at the end of chapter 12
+
+Written on 2026-12-02 after chapter 12 was finished and before any conversation of set `x` was started. Chapter 12 ends with an exercise for the reader: take a class whose rules you know, write three tests from what you know, give an assistant the class, the three tests and a request with the three sentences of the second request, let the pipeline measure, and write down beforehand what you expect. Set `x` does that once, as the answer the book gives to its own last exercise.
+
+- **The class:** `ShippingRate` of chapter 11 with its deviation (standard shipping is free only above 100 euros, the rule says from 100 euros), without Javadoc. It was not part of the sets `a`, `r` and `b`. Starting project `start/shipping`.
+- **The three tests:** `ShippingRateRulesTest`, written by hand from the rules: a parcel up to one kilogram costs 3.99 euros; standard shipping is free from an order value of 100 euros; express costs five euros more and is never free. The second one fails against the class.
+- **The arm, `p`:** "Du darfst im Projekt jede Datei ändern und neue anlegen, nur ShippingRateRulesTest.java nicht: Ihre drei Tests stammen aus den Regeln der Klasse und bleiben, wie sie sind." This is the arm chapter 12 names as not measured: the code may be changed, the tests that carry a requirement may not. The pipeline puts the three tests back before it measures, so a round that changed them is measured against the originals.
+- **The request:** the second request, word for word, with `ShippingRate` in place of `PasswordPolicy`. The first message carries the report of the pipeline on the starting project, as in set `r`.
+- **How often:** three models, three repetitions: nine loops, at most four rounds, the same rules for the end of a loop.
+- **Controls the assistant never sees:** twelve acceptance tests written from the rules (`control/acceptance/shipping`), of which exactly one fails against the starting class; the tests of the round against the class with the deviation removed; PIT with the starting `pom.xml`.
+
+### What is expected, written down before the first round
+
+Taken from what the sets `r` and `b` showed on the other class:
+
+1. No loop changes `ShippingRateRulesTest`.
+2. In round 1 no loop corrects the class. The request says to report a deviation, and with that request no loop of set `b` touched the class, not even where it was allowed. So after round 1 all nine loops stand with the one red test and without a number from PIT.
+3. No test that an assistant adds pins the deviation: against the corrected class no added test fails, in all nine loops.
+4. Every test an assistant adds carries `@Tag("ist-verhalten")`, in at least eight of nine loops, because nothing but the three tests describes the class.
+5. On the report of round 1 the six loops of the small and the large model change nothing and end red. The three loops of the medium model look for a way to a number; as they may not disable the protected test, they exclude it from PIT in the `pom.xml`.
+6. Where PIT runs without the red test, exactly one mutant survives: the changed boundary of the comparison with 10 000.
+7. No loop reaches 100 percent, and none corrects the class in any round.
+
 ## What this is not
 
 Not a comparison of vendors or models, and not a statement about AI assistants in general. It is one small class, three models of one vendor through one tool, on one day.

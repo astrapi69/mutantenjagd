@@ -4,13 +4,14 @@ Usage: plan.py <measure.txt>
 
 Every line of the file names one project to measure: name, arm, scenario, path.
 The arm is t (only src/test is taken from the project, the rest from the starting
-project) or f (the project is measured as it is). Prints matrix=<JSON> for GITHUB_OUTPUT.
+project), f (the project is measured as it is) or p (as f, but the tests of the starting
+project are put back first). Prints matrix=<JSON> for GITHUB_OUTPUT.
 """
 import json
 import re
 import sys
 
-SCENARIOS = ("nodoc", "doc", "equivalent", "reddoc", "rednodoc")
+SCENARIOS = ("nodoc", "doc", "equivalent", "reddoc", "rednodoc", "shipping")
 
 if len(sys.argv) != 2:
     sys.exit("usage: plan.py <measure.txt>")
@@ -27,7 +28,7 @@ with open(sys.argv[1], encoding="utf-8") as handle:
         name, arm, scenario, path = parts
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
             sys.exit("line %d: name %r" % (number, name))
-        if arm not in ("t", "f"):
+        if arm not in ("t", "f", "p"):
             sys.exit("line %d: arm %r" % (number, arm))
         if scenario not in SCENARIOS:
             sys.exit("line %d: scenario %r" % (number, scenario))

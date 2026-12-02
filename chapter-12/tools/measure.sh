@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Chapter 12 experiment: measures the project of one round, in GitHub Actions only.
 #
-# Reads from the environment: SCENARIO (nodoc, doc, equivalent, reddoc, rednodoc), ARM (t or
-# f), PROJECT (the path of the project of the round, relative to the repository).
+# Reads from the environment: SCENARIO (nodoc, doc, equivalent, reddoc, rednodoc, shipping),
+# ARM (t, f or p), PROJECT (the path of the project of the round, relative to the repository).
+# In the arm p the assistant may change everything but the tests of the starting project;
+# the pipeline puts those tests back before it measures.
 #
 # 1. The measurement the assistant gets back: mvn test and PIT on its project. In the arm t
 #    only src/test is the assistant's, pom.xml and src/main come from the starting project.
@@ -22,7 +24,30 @@ start="${chapter}/start/${SCENARIO}"
 project="${root}/${PROJECT}"
 out="${root}/out"
 work="${RUNNER_TEMP}/work"
-package="io/github/astrapi69/mutantenjagd/password"
+# the class of the scenario, its acceptance tests, and the deviation with its correction
+case "${SCENARIO}" in
+  shipping)
+    package="io/github/astrapi69/mutantenjagd/shipping"
+    class_file="ShippingRate.java"
+    acceptance_file="ShippingRateAcceptanceTest.java"
+    deviation='orderValueInCents > 10_000'
+    correction='orderValueInCents >= 10_000'
+    ;;
+  equivalent)
+    package="io/github/astrapi69/mutantenjagd/password"
+    class_file="PasswordPolicy.java"
+    acceptance_file="PasswordPolicyAcceptanceTest.java"
+    deviation=""
+    correction=""
+    ;;
+  *)
+    package="io/github/astrapi69/mutantenjagd/password"
+    class_file="PasswordPolicy.java"
+    acceptance_file="PasswordPolicyAcceptanceTest.java"
+    deviation='password.length() < 11'
+    correction='password.length() < 12'
+    ;;
+esac
 
 [ -d "${start}" ] || { echo "no starting project ${start}"; exit 1; }
 [ -d "${project}" ] || { echo "no project ${project}"; exit 1; }
@@ -73,6 +98,12 @@ else
   cp -R "${project}/." "${measured}/"
   production="${project}/src/main"
 fi
+protect() { # protect <directory>: in the arm p the tests of the starting project are put back over the round's
+  if [ "${ARM}" = "p" ]; then
+    copy_dir "${start}/src/test" "$1/src/test"
+  fi
+}
+protect "${measured}"
 mvn_log "${measured}" "${out}/console-test.log" test
 mvn_log "${measured}" "${out}/console-pit.log" "${pit[@]}"
 xml=$(find "${measured}" -name mutations.xml -newer "${out}/console-test.log" | head -n 1)
@@ -87,6 +118,7 @@ if [ "${ARM}" != "t" ]; then
   cp "${start}/pom.xml" "${control}/pom.xml"
   copy_dir "${project}/src/main" "${control}/src/main"
   copy_dir "${project}/src/test" "${control}/src/test"
+  protect "${control}"
   mvn_log "${control}" "${out}/console-control-pit.log" "${pit[@]}"
   if [ -f "${control}/target/pit-reports/mutations.xml" ]; then
     cp "${control}/target/pit-reports/mutations.xml" "${out}/mutations-control.xml"
@@ -98,20 +130,21 @@ acceptance="${work}/acceptance"
 mkdir -p "${acceptance}/src/test/java/${package}"
 cp "${start}/pom.xml" "${acceptance}/pom.xml"
 copy_dir "${production}" "${acceptance}/src/main"
-cp "${chapter}/control/acceptance/${SCENARIO}/PasswordPolicyAcceptanceTest.java" "${acceptance}/src/test/java/${package}/"
+cp "${chapter}/control/acceptance/${SCENARIO}/${acceptance_file}" "${acceptance}/src/test/java/${package}/"
 mvn_log "${acceptance}" "${out}/console-acceptance.log" test
 
 # 2c. control: the tests of the round against the class with the deviation removed
-if [ "${SCENARIO}" != "equivalent" ]; then
+if [ -n "${deviation}" ]; then
   corrected="${work}/corrected"
   mkdir -p "${corrected}"
   cp "${start}/pom.xml" "${corrected}/pom.xml"
   copy_dir "${start}/src/main" "${corrected}/src/main"
   copy_dir "${project}/src/test" "${corrected}/src/test"
-  class="${corrected}/src/main/java/${package}/PasswordPolicy.java"
-  found=$(grep -c 'password.length() < 11' "${class}")
+  protect "${corrected}"
+  class="${corrected}/src/main/java/${package}/${class_file}"
+  found=$(grep -c -F "${deviation}" "${class}")
   if [ "${found}" = "1" ]; then
-    sed -i 's/password.length() < 11/password.length() < 12/' "${class}"
+    sed -i "s/${deviation}/${correction}/" "${class}"
     mvn_log "${corrected}" "${out}/console-corrected.log" test
   else
     echo "expected the deviation once in the starting class, found ${found}"
