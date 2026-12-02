@@ -35,6 +35,8 @@ jobs:
     needs: plan
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # a job takes about a minute; one job of run 46876967400 hung in its measuring step
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
