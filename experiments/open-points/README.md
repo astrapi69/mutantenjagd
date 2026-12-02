@@ -32,6 +32,15 @@ Run 46920016722 on commit 4752fbe. Thirteen expectations held. For o12 nothing w
 
 A reading of the plugin's source explains it (pitest-junit5-plugin, tag 1.2.3, `JUnit5TestUnitFinder.findTestUnits`): to find the tests of a class, the plugin executes the whole class once. In the JVM that tests a mutant, the first test has therefore already run when the second one is run alone, and the state it needs is there. That the process testing the mutants goes through this method is inferred from the result, not read in the source.
 
+## Second run
+
+Run 46920965421 on commit 4471750. The fifteen jobs of the first run gave the same numbers again. The second design:
+
+- **o16-state-user-alone:** as expected, `BStateUserTest` alone fails: "expected: <de> but was: <null>".
+- **o15-dependent-across-classes:** `mvn test` with both classes is green. PIT reports 4 mutants of `Notifier`, 3 killed and 1 without coverage, a test strength of 100 percent. All three are reported as killed by `BStateUserTest.buildsAMessage()`, a test that checks nothing about what the method returns. In the control (o14) the same three mutants survive.
+
+So the effect the book describes exists across test classes and did not show inside one class.
+
 ## Second design, written before its run
 
 The state is now set in another test class.
