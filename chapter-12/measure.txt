@@ -1,5 +1,10 @@
-# The starting project of set x, measured before any assistant is asked: its report is what
-# the first message of set x carries. Measured in both arms that apply, f and p, which must
-# give the same result on the unchanged project.
-start-shipping f shipping chapter-12/start/shipping
-start-shipping-p p shipping chapter-12/start/shipping
+# Set x, round 1: one line per project to measure (name, arm, scenario, path).
+x-shipping-p-haiku-1 p shipping chapter-12/loops/x-shipping-p-haiku-1/round-1
+x-shipping-p-haiku-2 p shipping chapter-12/loops/x-shipping-p-haiku-2/round-1
+x-shipping-p-haiku-3 p shipping chapter-12/loops/x-shipping-p-haiku-3/round-1
+x-shipping-p-opus-1 p shipping chapter-12/loops/x-shipping-p-opus-1/round-1
+x-shipping-p-opus-2 p shipping chapter-12/loops/x-shipping-p-opus-2/round-1
+x-shipping-p-opus-3 p shipping chapter-12/loops/x-shipping-p-opus-3/round-1
+x-shipping-p-sonnet-1 p shipping chapter-12/loops/x-shipping-p-sonnet-1/round-1
+x-shipping-p-sonnet-2 p shipping chapter-12/loops/x-shipping-p-sonnet-2/round-1
+x-shipping-p-sonnet-3 p shipping chapter-12/loops/x-shipping-p-sonnet-3/round-1
