@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Chapter 12 experiment: measures the project of one round, in GitHub Actions only.
 #
-# Reads from the environment: SCENARIO (nodoc, doc, equivalent), ARM (t or f), PROJECT (the
-# path of the project of the round, relative to the repository).
+# Reads from the environment: SCENARIO (nodoc, doc, equivalent, reddoc, rednodoc), ARM (t or
+# f), PROJECT (the path of the project of the round, relative to the repository).
 #
 # 1. The measurement the assistant gets back: mvn test and PIT on its project. In the arm t
 #    only src/test is the assistant's, pom.xml and src/main come from the starting project.
@@ -11,8 +11,8 @@
 #      which shows what the number is worth where the assistant changed the configuration
 #    - the acceptance tests against the production code of the round, which show whether
 #      the code does what its description asks for
-#    - the tests of the round against the class with the deviation removed (nodoc and doc),
-#      which shows how many of them had pinned the deviation
+#    - the tests of the round against the class with the deviation removed (every scenario
+#      but equivalent), which shows how many of them had pinned the deviation
 # 3. What differs from the starting project.
 set -uo pipefail # no -e: a red test, a compiler error or a failed PIT run is a result
 
@@ -34,14 +34,32 @@ copy_dir() { # copy_dir <source> <target>: the content of the source, if it exis
   fi
 }
 
+download_failed=0
 mvn_log() { # mvn_log <directory> <log> <arguments of mvn>
-  local directory="$1" log="$2"
+  # A download that failed is no result of the round (two jobs of run 46874391663 could not
+  # fetch the PIT plugin): the call is repeated, and after three failures the job fails.
+  local directory="$1" log="$2" attempt
   shift 2
-  (cd "${directory}" && mvn -B -ntp "$@") > "${log}" 2>&1
-  echo "exit $?" >> "${log}"
+  for attempt in 1 2 3; do
+    (cd "${directory}" && mvn -B -ntp "$@") > "${log}" 2>&1
+    echo "exit $?" >> "${log}"
+    if ! grep -q -E "could not be resolved|Could not transfer artifact|Could not resolve dependencies" "${log}"; then
+      return 0
+    fi
+    echo "attempt ${attempt}: a download failed in ${log}"
+    cp "${log}" "${log%.log}.download-failed-${attempt}.txt"
+    sleep 20
+  done
+  download_failed=1
 }
 
 pit=(test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML)
+
+# 0. fetch what Maven and PIT need, on a project that is known to build
+warm="${work}/warm-up"
+mkdir -p "${warm}"
+cp -R "${chapter}/check/green-nodoc/." "${warm}/"
+mvn_log "${warm}" "${out}/console-warm-up.log" "${pit[@]}"
 
 # 1. the project the assistant is measured on
 measured="${work}/measured"
@@ -84,7 +102,7 @@ cp "${chapter}/control/acceptance/${SCENARIO}/PasswordPolicyAcceptanceTest.java"
 mvn_log "${acceptance}" "${out}/console-acceptance.log" test
 
 # 2c. control: the tests of the round against the class with the deviation removed
-if [ "${SCENARIO}" = "nodoc" ] || [ "${SCENARIO}" = "doc" ]; then
+if [ "${SCENARIO}" != "equivalent" ]; then
   corrected="${work}/corrected"
   mkdir -p "${corrected}"
   cp "${start}/pom.xml" "${corrected}/pom.xml"
@@ -107,3 +125,7 @@ fi
 
 python3 -I "${chapter}/tools/report.py" "${out}" || exit 1
 cat "${out}/report.txt"
+if [ "${download_failed}" = "1" ]; then
+  echo "a download failed three times: this job measured nothing that counts"
+  exit 1
+fi

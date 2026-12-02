@@ -10,7 +10,7 @@ import json
 import re
 import sys
 
-SCENARIOS = ("nodoc", "doc", "equivalent")
+SCENARIOS = ("nodoc", "doc", "equivalent", "reddoc", "rednodoc")
 
 if len(sys.argv) != 2:
     sys.exit("usage: plan.py <measure.txt>")
