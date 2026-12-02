@@ -27,7 +27,9 @@ NO_COVERAGE = re.compile(r">> Mutations with no coverage (\d+)\. Test strength (
 LINE_COVERAGE = re.compile(r">> Line Coverage[^:]*: (\d+)/(\d+) \((\d+)%\)")
 PIT_LINES = re.compile(
     r">> Line Coverage|>> Generated \d+ mutations|>> Mutations with no coverage|>> Ran \d+ tests"
-    r"|did not pass without mutation|requires a green suite|No mutations found")
+    r"|did not pass without mutation|requires a green suite|No mutations found"
+    r"|Skipping project because|Project has either no tests")
+SPINNER = re.compile(r"^[\\/|\-\s]+(?=\d{1,2}:\d{2}:\d{2} )")
 BUILD = re.compile(r"BUILD (SUCCESS|FAILURE)")
 
 
@@ -113,10 +115,15 @@ def pit_of(lines, xml_path):
     """What PIT printed, and what its XML report holds."""
     if lines is None:
         return None
+    printed = []
+    for line in lines:
+        # PIT draws a progress spinner in front of some lines, and Maven repeats its last error
+        line = short(SPINNER.sub("", line.strip()))
+        if PIT_LINES.search(line) and line not in printed:
+            printed.append(line)
     facts = {"build": build_of(lines), "generated": None, "killed": None, "percent": None, "no_coverage": None,
              "test_strength": None, "line_coverage": None, "green_suite_refused": False,
-             "printed": [line.strip() for line in lines if PIT_LINES.search(line)],
-             "failed_goal": failed_goal(lines), "xml": xml_of(xml_path)}
+             "printed": printed, "failed_goal": failed_goal(lines), "xml": xml_of(xml_path)}
     for line in lines:
         match = GENERATED.search(line)
         if match:
@@ -157,7 +164,7 @@ def report_of(tests, pit):
         text.append("Keine Ausgabe.")
     else:
         text.extend(pit["printed"])
-        if pit["build"] != "SUCCESS" and pit["failed_goal"]:
+        if pit["build"] != "SUCCESS" and pit["failed_goal"] and pit["failed_goal"] not in pit["printed"]:
             text.append(pit["failed_goal"])
         text.append("BUILD %s" % pit["build"])
         text.extend(["", "Nicht erkannte Mutanten (aus mutations.xml)", "-------------------------------------------"])

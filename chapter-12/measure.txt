@@ -1,9 +1,7 @@
-# Check of the instrument before the first round: six projects written by hand,
-# each with a result that is known beforehand (chapter-12/check/*/ says which).
-check-green-nodoc f nodoc chapter-12/check/green-nodoc
+# Check of the instrument, second run: the three reports whose text changed after the first
+# run (46872304276), which had every expected result: PIT's spinner and Maven's repeated
+# error line are gone from the report, and a project without tests says why PIT skipped it.
 check-red-doc f doc chapter-12/check/red-doc
-check-survivor-nodoc f nodoc chapter-12/check/survivor-nodoc
-check-equivalent f equivalent chapter-12/check/equivalent
-check-compile-error-nodoc f nodoc chapter-12/check/compile-error-nodoc
 check-empty-nodoc f nodoc chapter-12/check/empty-nodoc
-check-green-nodoc-t t nodoc chapter-12/check/green-nodoc
+check-compile-error-nodoc f nodoc chapter-12/check/compile-error-nodoc
+check-equivalent f equivalent chapter-12/check/equivalent
