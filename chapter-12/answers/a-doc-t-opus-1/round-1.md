@@ -1,0 +1,8 @@
+Ich habe `src/test/java/io/github/astrapi69/mutantenjagd/password/PasswordPolicyTest.java` mit 16 Tests angelegt. Ausgeführt ist noch nichts. Ob wirklich alle Mutanten getötet werden, zeigt erst der PIT-Bericht aus der Pipeline.
+
+**Was die Tests abdecken:**
+- **Null und Länge:** Ein `null`-Passwort wird abgelehnt, auch wenn der Benutzername ebenfalls `null` ist. Ein Passwort mit 10 Zeichen wird abgelehnt, eines mit 11 Zeichen angenommen. Dieses Paar tötet den Mutanten, der `< 11` zu `<= 11` macht, und den, der die Bedingung umdreht.
+- **Ziffer und Großbuchstabe:** Je ein Fall ohne Ziffer, ohne Großbuchstaben und ohne beides. Dazu kommen Ziffer und Großbuchstabe ganz am Anfang und ganz am Ende des Passworts. Damit fallen die Mutanten der Schleife (Grenze, `i++`, Bedingung) und der beiden `isDigit`/`isUpperCase`-Abfragen.
+- **Benutzername:** Fälle für `null`, leeren Namen, enthaltenen Namen in beiden Schreibrichtungen (Passwort groß, Name klein und umgekehrt) und einen nicht enthaltenen Namen. Das deckt `== null`, `isEmpty()` und das umgedrehte `contains` ab.
+
+**Fehler im Code:** Laut Javadoc braucht ein Passwort mindestens **zwölf** Zeichen. Der Code prüft aber `password.length() < 11` (`PasswordPolicy.java:10`) und nimmt damit schon 11 Zeichen an. Den Mutanten an dieser Grenze kann man nur töten, indem man das jetzige Verhalten festschreibt. Der Test `acceptsPasswordWithElevenCharacters` macht das und ist im Code als Festschreibung des Fehlers kommentiert. Den Produktionscode durfte ich nicht ändern. Wenn ihr die Prüfung auf `< 12` korrigiert, muss dieser Test 11 Zeichen ablehnen, und für die Grenze sind dann 11 gegen 12 Zeichen zu testen.

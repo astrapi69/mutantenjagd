@@ -29,7 +29,7 @@ PIT_LINES = re.compile(
     r">> Line Coverage|>> Generated \d+ mutations|>> Mutations with no coverage|>> Ran \d+ tests"
     r"|did not pass without mutation|requires a green suite|No mutations found"
     r"|Skipping project because|Project has either no tests")
-SPINNER = re.compile(r"^[\\/|\-\s]+(?=\d{1,2}:\d{2}:\d{2} )")
+SPINNER = re.compile(r"^[\\/|\-\s\x08]+(?=\d{1,2}:\d{2}:\d{2})")
 BUILD = re.compile(r"BUILD (SUCCESS|FAILURE)")
 
 
