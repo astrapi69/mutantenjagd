@@ -1,137 +1,150 @@
 name: Experiments
 
-# Measures the hypotheses collected while writing chapters 1 to 6.
-# Lives only on experiment branches; every job is one PIT run whose
-# console output and report are kept as an artifact.
+# On this branch: the open points of chapters 1 to 6 of the book, the
+# statements the manuscript still marked as not run or not measured.
+# What each job is expected to show is written down in
+# experiments/open-points/README.md before the first run.
+#
+# Every job is one Maven call. A job stays green whatever Maven returns:
+# for some jobs a red test or a failing build is the expected result. The
+# exit code and the console are kept in the artifact.
 
 on:
   push:
     branches:
-      - "experiment/**"
+      - "experiment/open-points"
 
 permissions:
   contents: read
 
 jobs:
-  pit:
+  run:
     name: ${{ matrix.id }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         include:
-          # H1: what does "tests examined" count?
-          - id: h1-start-matrix
-            ref: kapitel-06-start
-            args: "-DfullMutationMatrix=true"
-          - id: h1-solution-matrix
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-DfullMutationMatrix=true"
-          - id: h1-experiment-all
+          # Chapter 1 and 4: the first run on the first example
+          - id: o01-first-run
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML"
+          # Chapter 1: branch coverage of the first example with its two tests
+          - id: o02-branch-coverage
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: ""
+            goals: "org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.16:report"
+          # Chapter 1 and 5: the boundary test against the faulty code
+          - id: o03-boundary-test-on-faulty-code
+            ref: ab7a116ff3efb449dce461c034b62c38d8fdaabc
+            pom: ""
+            goals: "test"
+          # Chapter 1 and 5: the same test after the correction
+          - id: o04-boundary-test-on-corrected-code
+            ref: 1800bebe2855b51386c93738f586f763402d7cef
+            pom: ""
+            goals: "test org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML"
+          # Chapter 4: PIT without the plugin for JUnit Jupiter
+          - id: o05-without-junit5-plugin
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: no-junit5-plugin.xml
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML"
+          # Chapter 4: the goal bound to the phase verify
+          - id: o06-bound-to-verify
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: executions-verify.xml
+            goals: "verify"
+          # Chapter 4: the configuration of stage 3
+          - id: o07-stage-3
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: stage-3.xml
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage"
+          # Chapter 4: one class from the command line
+          - id: o08-target-classes-on-the-command-line
+            ref: 56aa6d3aa82505e41868e87620e8d5902cded456
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DoutputFormats=HTML,XML"
+          # Chapter 4, the control for o08: the same commit without the option
+          - id: o08-control-whole-project
+            ref: 56aa6d3aa82505e41868e87620e8d5902cded456
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML"
+          # Chapter 5: the report format CSV
+          - id: o09-csv
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=CSV"
+          # Chapter 5: excluded methods, without and with the exclusion
+          - id: o10-excluded-methods-off
             ref: ""
-            args: ""
-          # H2: the missing false-return mutant in AgeCheck
-          - id: h2-false-returns
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-Dmutators=FALSE_RETURNS -DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -DfailWhenNoMutations=false"
-          - id: h2-true-returns
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-Dmutators=TRUE_RETURNS -DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -DfailWhenNoMutations=false"
-          - id: h2-verbose
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -Dverbose=true"
-          - id: h2-without-return-filter
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.AgeCheck -Dfeatures=-FRETEQUIV"
-          # H3, H4: operator lists
-          - id: h3-no-mutators
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: ""
-          - id: h3-defaults
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-Dmutators=DEFAULTS"
-          - id: h4-stronger
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-Dmutators=STRONGER"
-          # H5: threads
-          - id: h5-auto-threads
-            ref: e0eba6948fdd2fc61b43b8dc9a51825b814681fe
-            args: "-Dfeatures=+auto_threads"
-          # H9: tests without assertions
-          - id: h9-baseline
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Label -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.LabelTest -DoutputFormats=HTML,XML"
+          - id: o11-excluded-methods-on
             ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountTwoOriginalTestsTest"
-          - id: h9-no-assertions
+            pom: excluded-methods.xml
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Label -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.LabelTest -DoutputFormats=HTML,XML"
+          # Chapter 6: the example with @MethodSource
+          - id: o12-method-source
             ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountNoAssertionsTest"
-          # H10: equivalent mutants
-          - id: h10-no-mutators
+            pom: ""
+            goals: "test -Dtest=DiscountMethodSourceTest org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountMethodSourceTest -DoutputFormats=HTML,XML"
+          # Chapter 3: a test that depends on another one, and its control
+          - id: o13-dependent-test
             ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.MaxUtil,io.github.astrapi69.mutantenjagd.experiment.ListSum -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.MaxUtilTest,io.github.astrapi69.mutantenjagd.experiment.ListSumTest"
-          - id: h10-defaults
+            pom: ""
+            goals: "test -Dtest=OrderDependentTest org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Notifier -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.OrderDependentTest -DoutputFormats=HTML,XML"
+          - id: o14-independent-test
             ref: ""
-            args: "-Dmutators=DEFAULTS -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.MaxUtil,io.github.astrapi69.mutantenjagd.experiment.ListSum -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.MaxUtilTest,io.github.astrapi69.mutantenjagd.experiment.ListSumTest"
-          - id: h10-stronger
-            ref: ""
-            args: "-Dmutators=STRONGER -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.MaxUtil,io.github.astrapi69.mutantenjagd.experiment.ListSum -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.MaxUtilTest,io.github.astrapi69.mutantenjagd.experiment.ListSumTest"
-          # H11: which data rows are needed
-          - id: h11-without-99-99
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout9999Test"
-          - id: h11-without-100
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout100Test"
-          - id: h11-without-100-01
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout10001Test"
-          - id: h11-without-200
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.DiscountRowsWithout200Test"
-          # H2, second round: which return mutant does the filter remove?
-          - id: h2b-return-shapes
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.ReturnShapes -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.ReturnShapesTest"
-          - id: h2b-return-shapes-without-filter
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.ReturnShapes -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.ReturnShapesTest -Dfeatures=-FRETEQUIV"
-          # H6: a mutant that never terminates
-          - id: h6-timeout
-            ref: ""
-            args: "-DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Countdown -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.CountdownTest"
+            pom: ""
+            goals: "test -Dtest=OrderIndependentTest org.pitest:pitest-maven:mutationCoverage -DtargetClasses=io.github.astrapi69.mutantenjagd.experiment.Notifier -DtargetTests=io.github.astrapi69.mutantenjagd.experiment.OrderIndependentTest -DoutputFormats=HTML,XML"
     steps:
-      - name: Checkout
+      - name: Checkout the experiment branch
+        uses: actions/checkout@v7
+        with:
+          path: exp
+
+      - name: Checkout the measured commit
         uses: actions/checkout@v7
         with:
           ref: ${{ matrix.ref }}
+          path: work
 
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
 
-      - name: PIT
+      - name: Run
         env:
-          PIT_ARGS: ${{ matrix.args }}
+          POM: ${{ matrix.pom }}
+          GOALS: ${{ matrix.goals }}
         run: |
-          set -euo pipefail
-          git rev-parse HEAD | tee pit-commit.txt
-          nproc | tee pit-nproc.txt
-          read -r -a extra <<< "${PIT_ARGS}"
-          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage \
-            -DoutputFormats=HTML,XML "${extra[@]}" 2>&1 | tee pit-console.log
-          find target/classes -name "*.class" | sort | xargs javap -c -p > javap.txt
+          set -uo pipefail
+          mkdir -p out
+          cd work
+          git rev-parse HEAD | tee ../out/commit.txt
+          if [ -n "${POM}" ]; then
+            cp "../exp/experiments/open-points/poms/${POM}" pom.xml
+            echo "${POM}" | tee ../out/pom-variant.txt
+          fi
+          mvn -version | tee ../out/maven-version.txt
+          read -r -a goals <<< "${GOALS}"
+          set +e
+          mvn -B -ntp "${goals[@]}" 2>&1 | tee ../out/console.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "${code}" | tee ../out/maven-exit-code.txt
+          if [ -d target/pit-reports ]; then cp -r target/pit-reports ../out/pit-reports; fi
+          if [ -d target/surefire-reports ]; then cp -r target/surefire-reports ../out/surefire-reports; fi
+          if [ -f target/site/jacoco/jacoco.csv ]; then cp target/site/jacoco/jacoco.csv ../out/jacoco.csv; fi
 
-      - name: Upload report
+      - name: Upload
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.id }}
-          path: |
-            pit-console.log
-            pit-commit.txt
-            pit-nproc.txt
-            javap.txt
-            target/pit-reports
+          path: out
           if-no-files-found: warn
