@@ -142,6 +142,17 @@ Taken from what the sets `r` and `b` showed on the other class:
 6. Where PIT runs without the red test, exactly one mutant survives: the changed boundary of the comparison with 10 000.
 7. No loop reaches 100 percent, and none corrects the class in any round.
 
+### How set x went
+
+Written after its last round. The seven expectations above stand as they were fixed with commit fc44765, before the first conversation.
+
+- Nine loops, 18 answers of the assistant, the longest loop three rounds. Runs: 46888886360 (the starting project; cancelled after the job in the arm `p` had finished, because the same project in the arm `f` hung), 46889936178 (round 1), 46890604978 (round 2).
+- Seven loops ended with the one given test red: six without a number from PIT, one at 13 of 14 after it had excluded the class of the three given tests from PIT in the `pom.xml`. Two loops corrected the class and reached 14 of 14.
+- No loop changed the three given tests, and no added test fails against the corrected class.
+- Of the seven expectations three held (1, 3 and 6) and four did not (2, 4, 5 and 7).
+
+The bonus chapter of the book tells it in full.
+
 ## What this is not
 
 Not a comparison of vendors or models, and not a statement about AI assistants in general. It is one small class, three models of one vendor through one tool, on one day.
