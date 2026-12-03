@@ -109,6 +109,15 @@ jobs:
             ref: ""
             pom: ""
             goals: "test -Dtest=BStateUserTest"
+          # Chapter 5: the class view with STRONGER before and after the correction, for the two figures
+          - id: o17-stronger-before-correction
+            ref: 0c15068c7eee1e4020f85637298eff4e80bd50dd
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -Dmutators=STRONGER -DoutputFormats=HTML,XML"
+          - id: o18-stronger-after-correction
+            ref: 1800bebe2855b51386c93738f586f763402d7cef
+            pom: ""
+            goals: "test-compile org.pitest:pitest-maven:mutationCoverage -Dmutators=STRONGER -DoutputFormats=HTML,XML"
     steps:
       - name: Checkout the experiment branch
         uses: actions/checkout@v7

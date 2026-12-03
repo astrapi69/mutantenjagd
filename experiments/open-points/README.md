@@ -41,6 +41,15 @@ Run 46920965421 on commit 4471750. The fifteen jobs of the first run gave the sa
 
 So the effect the book describes exists across test classes and did not show inside one class.
 
+## Two reports for the figures of chapter 5, written before their run
+
+Chapter 5 describes the class view of `DiscountCalculator` with the group STRONGER: before the correction five entries, the boundary mutant survives and line 11 is dark pink; after it all five are killed. The two jobs below produce those reports from named commits, so the figures come from a run like every other number in the book.
+
+| Job | Measured on | Expected before the run |
+|---|---|---|
+| o17-stronger-before-correction | 0c15068, the first example with its two tests, `-Dmutators=STRONGER` | 5 mutants, 4 killed; on line 11 two Remove Conditionals variants killed and the boundary mutant survived; lines 12 and 14 one null return each, killed |
+| o18-stronger-after-correction | 1800beb, corrected with the boundary test, `-Dmutators=STRONGER` | 5 of 5 killed |
+
 ## Second design, written before its run
 
 The state is now set in another test class.
