@@ -29,12 +29,41 @@ produce the same mutants with the same status.
 ## States and tags
 
 `main` always carries the newest state. Every state the book refers to is
-kept as a tag:
+kept as an annotated tag, and the book cites the tag, never a commit hash.
+The message of each tag describes the state and, where it was measured, the
+GitHub Actions runs.
 
-| Tag                   | State                                               |
-|-----------------------|-----------------------------------------------------|
-| `chapter-06-start`    | Start state of chapter 6: deliberately weak tests   |
-| `chapter-06-solution` | The tests as chapter 6 repairs them                 |
+| Tag                                      | State                                                         |
+|------------------------------------------|---------------------------------------------------------------|
+| `chapter-01-start`                       | Start state of the example project                            |
+| `chapter-01-boundary-test`               | Boundary test on the faulty code                              |
+| `chapter-01-corrected`                   | Boundary test on the corrected code                           |
+| `chapters-01-06-hypotheses-round-1`      | First round of the open hypotheses of chapters 1 to 6         |
+| `chapters-01-06-return-shapes`           | Return shapes, a timeout mutant and javap output              |
+| `chapters-01-06-hypotheses`              | Experiments for the hypotheses of chapters 1 to 6             |
+| `open-points-round-1`                    | First round of the open points of chapters 1 to 6             |
+| `open-points-dependent-test`             | Second design for the dependent test                          |
+| `open-points-measured`                   | The open points of chapters 1 to 6, measured                  |
+| `chapter-04-gradle-build`                | A Gradle build next to Maven                                  |
+| `chapter-06-start`                       | Start state of chapter 6: deliberately weak tests             |
+| `chapter-06-solution`                    | The tests as chapter 6 repairs them                           |
+| `kapitel-06-start`                       | The start state of chapter 6 with German comments             |
+| `chapter-06-strengthened`                | The repaired tests of chapter 6 with German comments          |
+| `chapter-06-repairs-merged`              | `main` after the repairs of chapter 6 were merged             |
+| `chapter-07-maven-history`               | History analysis with Maven                                   |
+| `chapter-08-measurements`                | Gate scenarios of chapter 8                                   |
+| `chapter-08-history-blind-spots-round-1` | First round of what PIT's history misses                      |
+| `chapter-08-history-blind-spots`         | What PIT's history misses                                     |
+| `chapter-08-jenkins`                     | The Jenkins pipeline of chapter 8, executed                   |
+| `chapter-08-ratchet-baseline-file`       | The ratchet with a baseline file                              |
+| `chapter-08-ratchet-red`                 | A deleted test class makes the ratchet fail                   |
+| `ratchet-script-pipeline`                | `main` with the ratchet as a Python script                    |
+| `chapter-09-legacy-introduction`         | The introduction into legacy code                             |
+| `chapter-10-score-as-target`             | The score as a target                                         |
+| `chapter-11-without-javadoc`             | The classes of chapter 11 without Javadoc                     |
+| `chapter-12-feedback-loop`               | An AI assistant in a feedback loop                            |
+| `chapter-13-expectations`                | The exercise of chapter 12 as set x, design and expectation   |
+| `bonus-chapter-counter-check`            | The exercise of chapter 12 done once, for the bonus chapter   |
 
 `git checkout chapter-06-start` takes you to the start state, where you can
 solve the exercises "Mutant des Kapitels" yourself. The tag `kapitel-06-start`
@@ -55,8 +84,8 @@ is 22 of 22 lines in both states.
 | DiscountCalculator | 4       | 4                   | 4                      |
 | Total              | 15      | 9                   | 15                     |
 
-- Start: run 46259533926 on commit 56aa6d3
-- Solution: run 46260979093 on commit d833bfb
+- Start: run 46259533926 on the tag `kapitel-06-start`
+- Solution: run 46260979093 on the tag `chapter-06-strengthened`
 
 ## Repeating the measurements
 
