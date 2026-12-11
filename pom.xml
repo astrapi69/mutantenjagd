@@ -15,6 +15,7 @@
         <mockito.version>5.24.0</mockito.version>
         <pitest.version>1.30.2</pitest.version>
         <pitest.junit5.version>1.2.3</pitest.junit5.version>
+        <mutation-ratchet.version>1.1.0</mutation-ratchet.version>
     </properties>
 
     <dependencies>
@@ -50,6 +51,14 @@
                         <version>${pitest.junit5.version}</version>
                     </dependency>
                 </dependencies>
+            </plugin>
+            <!-- The ratchet of chapter 8 as a Maven plugin (https://github.com/astrapi69/mutation-ratchet).
+                 No execution is bound here: mvn test stays as it was, and the workflow calls
+                 mutation-ratchet:check after PIT has written target/pit-reports/mutations.xml. -->
+            <plugin>
+                <groupId>io.github.astrapi69</groupId>
+                <artifactId>mutation-ratchet-maven-plugin</artifactId>
+                <version>${mutation-ratchet.version}</version>
             </plugin>
         </plugins>
     </build>

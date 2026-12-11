@@ -1,8 +1,8 @@
 # The detected mutants of the last accepted PIT run, one per line:
 # class | method | mutator | description
-# The workflow "Mutation testing" fails when the detected mutants of a run are not these lines.
-# Do not edit by hand. Rewrite with:
-# python3 .github/scripts/mutation-ratchet.py update <mutations.xml> <this file>
+# mutation-ratchet (https://github.com/astrapi69/mutation-ratchet) fails when the detected mutants of a run
+# are not these lines. Do not edit by hand. Rewrite with:
+# mvn mutation-ratchet:update
 io.github.astrapi69.mutantenjagd.AgeCheck | isAdult | BooleanTrueReturnValsMutator | replaced boolean return with true for io/github/astrapi69/mutantenjagd/AgeCheck::isAdult
 io.github.astrapi69.mutantenjagd.AgeCheck | isAdult | ConditionalsBoundaryMutator | changed conditional boundary
 io.github.astrapi69.mutantenjagd.AgeCheck | isAdult | NegateConditionalsMutator | negated conditional
