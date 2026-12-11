@@ -62,11 +62,14 @@ jobs:
 
       # The ratchet: the detected mutants of this run must be exactly the lines of
       # mutation-baseline.txt. A run started by hand with other mutators produces other
-      # mutants and is not compared.
+      # mutants and is not compared. Since the ratchet of chapter 8 became the tool
+      # mutation-ratchet, the job runs its Maven plugin (pom.xml). The script
+      # .github/scripts/mutation-ratchet.py, which the chapter prints, stays in the repository
+      # with its tests; it reads and writes the same format.
       - name: Ratchet against mutation-baseline.txt
         id: ratchet
         if: ${{ inputs.mutators == '' }}
-        run: python3 -I .github/scripts/mutation-ratchet.py check target/pit-reports/mutations.xml mutation-baseline.txt
+        run: mvn -B -ntp mutation-ratchet:check
 
       # Nobody has to run PIT locally to accept a new state: when the ratchet fails, the file
       # as this run would write it is printed here and kept as an artifact. Committing it to
@@ -75,7 +78,7 @@ jobs:
         if: ${{ failure() && steps.ratchet.conclusion == 'failure' }}
         run: |
           mkdir -p target/mutation-baseline
-          python3 -I .github/scripts/mutation-ratchet.py update target/pit-reports/mutations.xml target/mutation-baseline/mutation-baseline.txt
+          mvn -B -ntp mutation-ratchet:update -DmutationRatchet.baseline=target/mutation-baseline/mutation-baseline.txt
           cat target/mutation-baseline/mutation-baseline.txt
 
       - name: Upload the baseline file this run would write

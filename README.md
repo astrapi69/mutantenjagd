@@ -90,7 +90,18 @@ workflow `Mutation testing` runs the check after PIT. When a pull request
 changes what is detected, the job fails, prints the file as that run would
 write it and keeps it as the artifact `mutation-baseline`; committing that file
 to the pull request accepts the new state, and its diff shows the reviewer
-which mutants came and went. With the report of a local run:
+which mutants came and went.
+
+The ratchet of chapter 8 has since become the tool
+[mutation-ratchet](https://github.com/astrapi69/mutation-ratchet), and the job
+runs its Maven plugin, which `pom.xml` names, instead of the script. It compares
+the same lines and reads the same file. With the report of a local run:
+
+    mvn test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML
+    mvn mutation-ratchet:check
+    mvn mutation-ratchet:update
+
+The script does the same:
 
     python3 .github/scripts/mutation-ratchet.py update target/pit-reports/mutations.xml mutation-baseline.txt
 
