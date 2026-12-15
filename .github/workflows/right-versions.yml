@@ -1,0 +1,342 @@
+name: Right versions
+
+# Measures the right version of four examples the book shows only the wrong way
+# (astrapi69/mutation-testing-in-practice-ebook#149). Each job runs the wrong state
+# first, as the book measured it or as it stands in the repository, then the right
+# one, on one machine. The right versions are files under experiments/right-versions/,
+# copied over the code of the chapter's own tag; the expectations stand in
+# experiments/right-versions/README.md, written before the first run. Every job stays
+# green whatever Maven returns, because a red test or a refusing PIT is an expected
+# result; the exit codes and the consoles are in the artifact and in the log. Lives
+# only on an experiment branch.
+
+on:
+  push:
+    branches:
+      - "experiment/right-versions"
+
+permissions:
+  contents: read
+
+jobs:
+  # Chapter 3: code and test share the same error. Ten percent instead of twelve.
+  r01-discount:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Wrong and right version
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          mvn -B -ntp --version | tee out/versions.txt
+          : > out/results.txt
+          main="src/main/java/io/github/astrapi69/mutantenjagd"
+          test="src/test/java/io/github/astrapi69/mutantenjagd"
+          measure() {
+            name="$1"
+            mvn -B -ntp clean test > "out/console-${name}-test.log" 2>&1
+            echo "${name} | mvn test | exit $?" | tee -a out/results.txt
+            grep -E "Tests run:.*Fail" "out/console-${name}-test.log" | grep -v " -- in " | tail -3 \
+              | sed "s/^/${name} | mvn test | /" | tee -a out/results.txt
+            rm -rf target/pit-reports
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML \
+              -DtargetClasses=io.github.astrapi69.mutantenjagd.DiscountCalculator > "out/console-${name}-pit.log" 2>&1
+            echo "${name} | pit | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Line Coverage|Test strength|did not pass without mutation" "out/console-${name}-pit.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              echo "${name} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+            else
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
+            fi
+          }
+          measure 1-wrong-ten-percent
+          cp experiments/right-versions/r01-discount/DiscountCalculator.java "${main}/"
+          cp experiments/right-versions/r01-discount/DiscountCalculatorTest.java experiments/right-versions/r01-discount/OrderServiceTest.java "${test}/"
+          git diff --stat | sed "s/^/2-right-twelve-percent | change: /" | tee -a out/results.txt
+          measure 2-right-twelve-percent
+
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat out/results.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/mutations-*.xml
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r01-discount
+          path: out
+          if-no-files-found: warn
+
+  # Chapter 8: a test that passes under Surefire and fails in PIT's coverage run, because
+  # it reads a setting only Surefire passes on.
+  r02-pit-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: The test that reads the setting, and the two ways out
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          mvn -B -ntp --version | tee out/versions.txt
+          : > out/results.txt
+          main="src/main/java/io/github/astrapi69/mutantenjagd/environment"
+          test="src/test/java/io/github/astrapi69/mutantenjagd/environment"
+          r02="experiments/right-versions/r02-pit-environment"
+          mkdir -p "${main}" "${test}"
+          measure() {
+            name="$1"; shift
+            mvn -B -ntp clean test > "out/console-${name}-test.log" 2>&1
+            echo "${name} | mvn test | exit $?" | tee -a out/results.txt
+            grep -E "Tests run:.*Fail" "out/console-${name}-test.log" | grep -v " -- in " | tail -3 \
+              | sed "s/^/${name} | mvn test | /" | tee -a out/results.txt
+            rm -rf target/pit-reports
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML \
+              -DtargetClasses=io.github.astrapi69.mutantenjagd.environment.TaxOffice \
+              -DtargetTests=io.github.astrapi69.mutantenjagd.environment.TaxOfficeTest "$@" > "out/console-${name}-pit.log" 2>&1
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Line Coverage|Test strength|did not pass|TaxOfficeTest|requires a green suite" "out/console-${name}-pit.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              echo "${name} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+            else
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
+            fi
+          }
+          # 1 and 2: the class reads mutantenjagd.country, which only Surefire passes on
+          cp "${r02}/property/TaxOffice.java" "${main}/"
+          cp "${r02}/property/TaxOfficeTest.java" "${test}/"
+          python3 -I "${r02}/pom_patch.py" surefire pom.xml | sed "s/^/1-surefire-only | change: /" | tee -a out/results.txt
+          measure 1-surefire-only
+          measure 2-surefire-only-verbose -Dverbose=true
+          # 3: PIT gets the same setting
+          python3 -I "${r02}/pom_patch.py" pit-jvm-args pom.xml | sed "s/^/3-pit-gets-the-setting | change: /" | tee -a out/results.txt
+          measure 3-pit-gets-the-setting
+          # 4: the test hands the country in; the build passes nothing
+          git checkout -- pom.xml
+          cp "${r02}/independent/TaxOffice.java" "${main}/"
+          cp "${r02}/independent/TaxOfficeTest.java" "${test}/"
+          measure 4-country-handed-in
+
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat out/results.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Reports into the log
+        if: always()
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/console-*-pit.log $(ls out/mutations-*.xml 2>/dev/null)
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r02-pit-environment
+          path: out
+          if-no-files-found: warn
+
+  # Chapters 9 and 10: the untested class InvoiceNumber, excluded, and with a real test.
+  r03-invoice-number:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the right versions
+        uses: actions/checkout@v7
+        with:
+          path: right
+
+      - name: Checkout the state of chapter 10
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-10-score-as-target
+          path: base
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: base/pom.xml
+
+      - name: As found, excluded, with a real test
+        working-directory: base
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          mvn -B -ntp --version | tee out/versions.txt
+          git log -1 --format="base %h %d" | tee -a out/versions.txt
+          : > out/results.txt
+          package="io.github.astrapi69.mutantenjagd.legacy"
+          pit() {
+            name="$1"; shift
+            rm -rf target/pit-reports
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" > "out/console-${name}.log" 2>&1
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|Test strength" "out/console-${name}.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              echo "${name} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml) | InvoiceNumber mutants $(grep -c "<mutatedClass>${package}.InvoiceNumber</mutatedClass>" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+            else
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
+            fi
+          }
+          pit 1-as-found "-DtargetClasses=${package}.*"
+          pit 2-untested-class-excluded "-DtargetClasses=${package}.*" "-DexcludedClasses=${package}.InvoiceNumber"
+          cp ../right/experiments/right-versions/r03-invoice-number/InvoiceNumberTest.java src/test/java/io/github/astrapi69/mutantenjagd/legacy/
+          mvn -B -ntp clean test > out/console-3-test.log 2>&1
+          echo "3-with-a-real-test | mvn test | exit $?" | tee -a out/results.txt
+          grep -E "Tests run:.*Fail" out/console-3-test.log | grep -v " -- in " | tail -3 | sed "s/^/3-with-a-real-test | mvn test | /" | tee -a out/results.txt
+          pit 3-with-a-real-test "-DtargetClasses=${package}.*"
+          if [ -f out/mutations-3-with-a-real-test.xml ]; then
+            python3 -I - <<'EOF' | tee -a out/results.txt
+          import xml.etree.ElementTree as ElementTree
+          root = ElementTree.parse("out/mutations-3-with-a-real-test.xml").getroot()
+          mine = [m for m in root.findall("mutation") if m.findtext("mutatedClass").endswith(".InvoiceNumber")]
+          print("3-with-a-real-test | InvoiceNumber | %d mutants, %d detected" % (len(mine), sum(m.get("detected") == "true" for m in mine)))
+          for m in mine:
+              print("3-with-a-real-test | InvoiceNumber | %s %s line %s %s" % (m.findtext("mutatedMethod"), m.get("status"), m.findtext("lineNumber"), m.findtext("description")))
+          EOF
+          fi
+
+      - name: Summary
+        if: always()
+        working-directory: base
+        run: |
+          { echo '```'; cat out/results.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Reports into the log
+        if: always()
+        working-directory: base
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt out/mutations-*.xml
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r03-invoice-number
+          path: base/out
+          if-no-files-found: warn
+
+  # Chapter 11: the generated set whose test data met every rule it was meant to break.
+  r04-test-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the right versions
+        uses: actions/checkout@v7
+        with:
+          path: right
+
+      - name: Checkout the state of chapter 11
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-11-without-javadoc
+          path: base
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: base/pom.xml
+
+      - name: The set as written, and with the data corrected
+        working-directory: base
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          mvn -B -ntp --version | tee out/versions.txt
+          git log -1 --format="base %h %d" | tee -a out/versions.txt
+          : > out/results.txt
+          base="io.github.astrapi69.mutantenjagd"
+          target="src/test/java/io/github/astrapi69/mutantenjagd/ai"
+          measure() {
+            name="$1"
+            mvn -B -ntp clean test "-Dtest=${base}.ai.*Test" -Dsurefire.failIfNoSpecifiedTests=false > "out/console-${name}-test.log" 2>&1
+            echo "${name} | mvn test | exit $?" | tee -a out/results.txt
+            grep -E "Tests run:.*Fail|^\[ERROR\]   [A-Za-z]" "out/console-${name}-test.log" | grep -v " -- in " | tail -6 \
+              | sed "s/^/${name} | mvn test | /" | tee -a out/results.txt
+            rm -rf target/pit-reports
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML \
+              "-DtargetClasses=${base}.ai.*" "-DtargetTests=${base}.ai.*" > "out/console-${name}-pit.log" 2>&1
+            echo "${name} | pit | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|Test strength|did not pass without mutation" "out/console-${name}-pit.log" \
+              | sed "s/^/${name} | pit | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              echo "${name} | mutants $(grep -c "<mutation " target/pit-reports/mutations.xml) | detected $(grep -c "detected='true'" target/pit-reports/mutations.xml)" | tee -a out/results.txt
+            else
+              echo "${name} | no mutations.xml written" | tee -a out/results.txt
+            fi
+          }
+          mkdir -p "${target}"
+          cp ai-tests/sonnet-coverage/*.java "${target}/"
+          measure 1-as-written
+          cp ../right/experiments/right-versions/r04-test-data/PasswordPolicyTest.java "${target}/"
+          diff ai-tests/sonnet-coverage/PasswordPolicyTest.java "${target}/PasswordPolicyTest.java" | sed "s/^/2-data-corrected | change: /" | tee -a out/results.txt
+          measure 2-data-corrected
+
+      - name: Summary
+        if: always()
+        working-directory: base
+        run: |
+          { echo '```'; cat out/results.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Reports into the log
+        if: always()
+        working-directory: base
+        run: |
+          tar czf "${RUNNER_TEMP}/reports.tar.gz" out/results.txt out/versions.txt $(ls out/mutations-*.xml 2>/dev/null)
+          sha256sum "${RUNNER_TEMP}/reports.tar.gz"
+          echo "BEGIN-REPORTS-BASE64"
+          base64 -w 200 "${RUNNER_TEMP}/reports.tar.gz"
+          echo "END-REPORTS-BASE64"
+
+      - name: Upload the output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: r04-test-data
+          path: base/out
+          if-no-files-found: warn

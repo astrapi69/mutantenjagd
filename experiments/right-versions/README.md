@@ -1,0 +1,14 @@
+# Right versions
+
+The book shows a number of examples only the wrong way (astrapi69/mutation-testing-in-practice-ebook#149). This branch measures the right version of four of them, each next to the wrong state, in the workflow `right-versions.yml`. The expectations below were written before the first run, so that a result can contradict them.
+
+The right versions are the files in this directory. The workflow copies them over the code the chapter measured: `main` for r01 and r02, the tag `chapter-10-score-as-target` for r03, the tag `chapter-11-without-javadoc` for r04. Every job stays green whatever Maven returns, because a red test or a refusing PIT is an expected result; the exit codes and the consoles are in the artifact and in the log.
+
+| Job | Chapter | Wrong state | Right version | Expected before the run |
+|---|---|---|---|---|
+| r01-discount | 3 | `DiscountCalculator` with ten percent, its tests expect ten percent (as on `main`) | `RATE` 0.12; `DiscountCalculatorTest` expects 24.00 for 200, 12.00 for 100, 12.0012 for 100.01; `OrderServiceTest` expects 176.00 and a discount of 24 | wrong: `mvn test` green, PIT 4 mutants in `DiscountCalculator`, 4 detected. Right: `mvn test` green, 4 of 4. The score is the same for both |
+| r02-pit-environment | 8 | `TaxOffice` reads the system property `mutantenjagd.country`, which only Surefire sets (`systemPropertyVariables`); its test expects 19 | (3) PIT gets the same property through `jvmArgs`; (4) the country is handed to the constructor, the test passes `DE` and `FR`, the build sets nothing | 1: `mvn test` green; PIT stops with "1 tests did not pass without mutation" and writes no report. 2, the same with `-Dverbose=true`: not predicted whether PIT then names the test. 3: PIT runs and writes a report. 4: `mvn test` green, PIT detects every mutant of `TaxOffice` |
+| r03-invoice-number | 9, 10 | the package `legacy` with `InvoiceNumber` untested; the same with `InvoiceNumber` excluded | `InvoiceNumberTest`: `format(2026, 1)` is `2026-1`, `format(2026, 0)` throws, `isCurrent` true for the same year and false for the year before | 1: 12 mutants, 4 detected (chapter 9, scenario 01). 2: 7 mutants, 4 detected (chapter 9, scenario 08). 3: `mvn test` green; 12 mutants, 9 detected; all 5 mutants of `InvoiceNumber` detected |
+| r04-test-data | 11 | the set `ai-tests/sonnet-coverage` as written, with `ABCDEFGHIJ12` among the passwords that miss a requirement | the same set without `ABCDEFGHIJ12`: the class asks for no lowercase letter, so that password misses nothing | 1: `mvn test` one failure, PIT stops with "1 tests did not pass without mutation" (chapter 11, part 1). 2: `mvn test` green; PIT 42 mutants, 42 detected |
+
+Not predicted means: there is no expectation the result could contradict; the result is reported as found.
