@@ -1,0 +1,71 @@
+# Kapitel 8: CI-Integration
+
+Quellen und Prüfstatus zu Kapitel 8 des Buchs „Mutation Testing in der Praxis. Testqualität messen mit Java und PIT“. Das Buch nennt am Ende des Kapitels die wichtigsten Belege, hier steht die vollständige Tabelle.
+
+## Quellen und Prüfstatus
+
+Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojekt `astrapi69/mutantenjagd`, Branch `experiment/chapter-08`, Tag `chapter-08-measurements`, Lauf 46684596430, mit PIT 1.30.2.
+
+| Aussage im Kapitel | Status | Quelle |
+| --- | --- | --- |
+| Nach dem Löschen einer Testklasse: 13 von 15 erkannt, Teststärke 100, Zeilen 20 von 22 | Gemessen | Szenario 02 |
+| Tabelle der vier Schwellen gegen zwei Schäden, mit den Fehlermeldungen | Gemessen, je ein Lauf | Szenarien 02 bis 08d |
+| `maxSurviving` zählt Mutanten ohne Abdeckung mit | Gemessen und im Quellcode belegt | Szenario 06; PIT 1.30.2, `PitMojo.java`, Zeilen 582 bis 590 |
+| Die vier Schwellen des Maven-Plugins | Belegt | PIT 1.30.2, `PitMojo.java`, Zeilen 268 bis 287 |
+| PIT schreibt den Bericht, bevor es die Schwelle prüft | Gemessen: Die Sperrklinke in Szenario 09 liest den Bericht des roten Laufs aus Szenario 08 | Szenarien 08 und 09 |
+| Ausgaben des Skripts für beide Schäden und für neuen Code, grün nach dem Neuschreiben der Datei, Länge des Skripts | Gemessen, je ein Lauf | Begleitprojekt, Branch `experiment/ratchet-baseline-file`, Tag `chapter-08-ratchet-baseline-file`, Lauf 46698587238 |
+| Nach einer gescheiterten Prüfung gibt der Lauf die neu geschriebene Datei aus und bewahrt sie als Artefakt auf | Gemessen an der gelöschten Testklasse | Begleitprojekt, Tag `chapter-08-ratchet-red`, Lauf 46698472297 |
+| Eine umbenannte Methode erscheint als verschwunden und als Zugang | Hergeleitet aus dem Skript; der Fall „aus dem Bericht verschwunden“ ist in dessen Tests geprüft, eine Umbenennung nicht gemessen | Begleitprojekt, `.github/scripts/tests/test_mutation_ratchet.py` |
+| Neuer Code ohne Test bleibt von der Sperrklinke unbemerkt | Hergeleitet aus dem Skript: Es vergleicht nur erkannte Mutanten | Begleitprojekt, `.github/scripts/mutation-ratchet.py` |
+| Datei im Repository gegen Artefakt, strenge gegen milde Prüfung | Einschätzung | |
+| Fünf Läufe auf einem Commit erkennen dieselben 1.315 von 1.347 Mutanten mit denselben drei Timeouts; keine zwei Berichte sind gleich; der tötende Test weicht bei 73 bis 135 Mutanten vom ersten Lauf ab, bei 21 bis 46 mit einer anderen Testmethode, bei 11 bis 19 mit einer anderen Testklasse, darunter `SortedListTest` gegen `SortedUniqueListTest` | Gemessen, fünf Läufe, Mutant für Mutant verglichen | `astrapi69/silly-collection`, Tag `chapter-08-determinism`, Läufe 48750158500, 48750162839, 48750978798, 48750983543 und 48751573743 vom 11.12.2026, PIT 1.30.1 |
+| PIT-Lauf 77 bis 116 Sekunden | Abgelesen aus dem Log | Dieselben fünf Läufe |
+| PIT ordnet die Tests eines Mutanten vor allem nach ihrer Laufzeit im Abdeckungslauf und hört in der Grundeinstellung beim ersten tötenden auf | Belegt; dass das die wechselnden Tests erklärt, ist hergeleitet | PIT 1.30.1, `DefaultTestPrioritiser.java`, Zeile 48; `TestInfoPriorisationComparator.java`, Zeilen 38 bis 50; `CoverageData.java`, Zeile 60; `MutationTestWorker.java`, Zeilen 194 bis 198; `MultipleTestGroup.java`, Zeilen 37 bis 41; `ExitingResultCollector.java`, Zeilen 42 bis 51; `ReportOptions.java`, Zeile 124; `silly-collection` setzt `fullMutationMatrix` nicht |
+| Zeitgrenze in der Grundeinstellung: je Test das 1,25-Fache seiner Laufzeit im Abdeckungslauf plus vier Sekunden | Belegt | PIT 1.30.1, `PercentAndConstantTimeoutStrategy.java`, Zeilen 24, 25 und 38; `ReportOptions.java`, Zeilen 109 und 110; `TimeOutDecoratedTestSource.java`, Zeilen 59 bis 62; `silly-collection` setzt beide Werte nicht |
+| Ein Timeout kann auf einem anderen Runner zum Überlebenden werden | Hergeleitet aus der Zeitgrenze, nicht gemessen | |
+| Ein Timeout und ein wackliger Test gehören zu den ersten Verdächtigen, wenn die Sperrklinke ohne Änderung am Code rot wird | Einschätzung | |
+| Ausgabe von `mvn -B -ntp mutation-ratchet:check` bei fehlender Testklasse `PriceCalculatorTest`: 13 von 15, zwei nicht mehr erkannt | Gemessen am 11.12.2026 mit mutation-ratchet 1.1.0, ein Lauf | Begleitprojekt, Branch `experiment/ratchet-plugin-deleted-test`, Tag `chapter-08-ratchet-plugin-deleted-test` (`main` ohne die Testklasse), Lauf 48816978259 |
+| Der Hauptzweig des Begleitprojekts führt das Maven-Plugin aus; Ausgabe mit 15 von 15 | Gemessen am 11.12.2026 mit mutation-ratchet 1.1.0 | Begleitprojekt, `main`, Lauf 48771071188 |
+| Der Stand der Pipeline mit dem Skript | Über einen Tag erreichbar | Begleitprojekt, Tag `ratchet-script-pipeline` |
+| Das Skript bleibt mit seinen Tests auf `main`, seine Kommandozeile ist dieselbe wie in Kapitel 9 | Gemessen: die 18 Tests des Skripts sind grün (im Job `scripts` mit den Tests der beiden anderen Pipeline-Skripte 27). Aus dem Diff gelesen: Zwischen dem Stand von Kapitel 9 und `main` ändert sich am Skript eine Zeile, die Fehlerbehandlung beim Lesen der Datei. Dass die Aufrufe aus Kapitel 9 weiter funktionieren, ist hergeleitet | Begleitprojekt, `main`, Lauf 48771071188, Job `scripts`; Tag `chapter-09-legacy-introduction` |
+| mutation-ratchet 1.1.0 gibt es als GitHub Action, als Maven-Plugin auf Maven Central, als Gradle-Plugin im Gradle Plugin Portal und als Java-Bibliothek | Nachgesehen am 11.12.2026 | <https://github.com/astrapi69/mutation-ratchet> |
+| Das Werkzeug stammt vom Autor dieses Buchs | Offenlegung | |
+| `silly-collection` mit dem Gradle-Plugin 1.1.0: 1.315 Mutanten in der Datei, genau die erkannten Mutanten der fünf Läufe; grün mit der Datei im Repository | Gemessen am 11.12.2026, die Zeilen sortiert mit allen fünf Berichten verglichen | `astrapi69/silly-collection`, Pull Request 215, Läufe 48816441279 und 48817151753 |
+| Das Gradle-Plugin 1.1.0 und das Skript der GitHub Action 1.1.0 entscheiden in drei Fällen gleich, mit denselben Zeilen des Vergleichs bis auf den Hinweis zum Neuschreiben; die Datei des Plugins ist Byte für Byte die im Repository | Gemessen am 11.12.2026, ein Lauf | `astrapi69/silly-collection`, Branch `experiment/ratchet-plugin-vs-script`, Tag `chapter-08-ratchet-plugin-vs-script`, Lauf 48817368411; Skript `mutation-ratchet.py` aus `astrapi69/mutation-ratchet`, Tag `v1.1.0` |
+| In `silly-collection` vergleicht die Sperrklinke nur volle Läufe | Aus dem Workflow gelesen | `astrapi69/silly-collection`, Pull Requests 215 und 216, `.github/workflows/mutation-testing.yml` |
+| Lauf auf den geänderten Klassen: 5 statt 18 Mutanten, 5 statt 11 Sekunden | Gemessen, je ein Lauf | Szenarien 10 und 12 |
+| Das Maven-Ziel für Git wurde mit 1.18.0 entfernt | Belegt | Versionshinweise im Repository von PIT, Einträge zu 1.17.1 und 1.18.0 |
+| Das Maven-Plugin kennt vier Ziele | Belegt | Quellcode von PIT 1.30.2, Modul `pitest-maven` |
+| Arcmutate bietet die Anbindung an Git | Aus Kapitel 3 übernommen, hier nicht neu geprüft | |
+| Historie im Cache: 80 Sekunden, dann 8 | Gemessen | `astrapi69/silly-collection`, Lauf 46271802338, beide Versuche |
+| Mit Historie brauchte PIT nach der Änderung einer Klasse 12 Sekunden | Gemessen für Kapitel 7, ein Lauf; die Zeile `Total` von PIT, der ganze Aufruf von Gradle dauerte 14 Sekunden | `astrapi69/silly-collection`, Tag `chapter-07-measurements`, Lauf 46268468923 |
+| Seit Pull Request 216 liest `silly-collection` auch bei Pull Requests keine Historie; der Ausschnitt zeigt den Stand davor | Aus dem Workflow gelesen | `astrapi69/silly-collection`, Pull Request 216; Ausschnitt bei Commit bae66b9 |
+| Mit Historie hätte die Sperrklinke jeden weiteren Lauf eines Pull Requests übersprungen, der Ergebnisse aus ihr übernahm | Aus dem Workflow gelesen, nicht gemessen | `astrapi69/silly-collection`, Commit bae66b9, `.github/workflows/mutation-testing.yml` |
+| Ohne Historie vergleicht die Sperrklinke auch im Pull Request, im ersten und im zweiten Lauf: 1.315 von 1.347, gleich der Datei | Gemessen am 11.12.2026, zwei Läufe. Aus dem Workflow gelesen: Den ersten hätte sie auch mit Historie verglichen. Das Ergebnis von PIT kam beide Male aus dem Build-Cache von Gradle (`:pitest FROM-CACHE`): Der Pull Request ändert keinen Code, und der Lauf auf `develop` bei bae66b9 hatte das Ergebnis im Cache hinterlassen | `astrapi69/silly-collection`, Pull Request 216, Läufe 48828865349 und 48831996840; Lauf 48823549417 auf `develop` |
+| Den Build-Cache von Gradle füllen in `silly-collection` nur Läufe auf `develop` | Gemessen: `cache-read-only: true` in beiden Läufen von Pull Request 216, alle zwölf Einträge `gradle-home` im Cache von GitHub Actions stammen von `develop`. Gelesen: die Grundeinstellung von `setup-gradle` 5.0.2 | `astrapi69/silly-collection`, Läufe 48828865349 und 48831996840; `gradle/actions`, `setup-gradle/action.yml` bei Commit 0723195 |
+| Tabelle „Was die Historie übersieht“: acht Szenarien, je ein voller Lauf und einer mit Historie, Mutant für Mutant verglichen | Gemessen, zwei Läufe mit gleichem Ergebnis | Begleitprojekt, Branch `experiment/history-blind-spots`, Tags `chapter-08-history-blind-spots-round-1` und `chapter-08-history-blind-spots`, Läufe 46697007649 und 46698159152, PIT 1.30.2 mit `pitest-history-plugin` 0.0.1 |
+| `silly-collection`: 1.298 gegen 1.315 bei der Hilfsklasse ohne Vergleiche, ein übernommener Timeout, Übereinstimmung in den anderen Szenarien | Gemessen; die Hilfsklasse ohne Vergleiche in einem Lauf, die anderen Szenarien in zwei Läufen mit gleichem Ergebnis | `astrapi69/silly-collection`, Branch `experiment/history-blind-spots`, Tags `chapter-08-history-blind-spots-round-1` und `chapter-08-history-blind-spots`, Läufe 46697381938 und 46699798345, PIT 1.30.1 mit `pitest-history-plugin` 0.0.1 |
+| PIT erkennt eine Änderung am Hash über Klasse, Oberklasse und äußere Klasse | Belegt | PIT 1.30.2, `ClassInfo.java`, Zeilen 65 bis 76; `pitest-history-plugin` 0.0.1, `CodeHistory.java`, Zeilen 33 bis 42 |
+| Ein `TIMED_OUT` wird übernommen, ohne auf die Tests zu sehen | Gemessen und im Quellcode belegt | Szenarien 06 und 07; `pitest-history-plugin` 0.0.1, `IncrementalAnalyser.java`, Zeilen 78 bis 80 |
+| Die Dokumentation nennt die Analyse experimentell und die Annahme „currently unproven“ | Belegt, gelesen am 01.12.2026 und ein zweites Mal am 02.12.2026 im Quelltext der Seite | [PIT: Incremental analysis](https://pitest.org/quickstart/incremental_analysis/) |
+| Schwellen der vier Projekte | Abgelesen aus `build.gradle` auf dem Zweig `develop`, am 01.12.2026 | |
+| Stand, Timeouts und PIT-Version der vier Projekte | Abgelesen am 01.12.2026 aus dem Log des jeweils jüngsten Laufs auf `develop`, in dem PIT durchlief; zwei unabhängige Lesungen stimmen überein | Läufe 46662518837 (`silly-collection`), 46380025586 (`file-worker`), 45656237590 (`crypt-data`), 46379402303 (`mystic-crypt`); in jedem der vier Repositories hält der Tag `chapter-08-real-pipelines` den gelesenen Stand fest |
+| `mystic-crypt`: 1.837 `KILLED`, 135 `TIMED_OUT`, 1.442 Sekunden | Abgelesen aus dem Log; die 92,6 Prozent sind gerechnet (1.837 durch 1.984) | Lauf 46379402303 |
+| `crypt-data`: `:pitest FROM-CACHE` | Abgelesen aus dem Log | Lauf 46671535632 vom 01.12.2026 |
+| Ob Gradles Build-Cache alle Eingaben von PIT kennt | Nicht geprüft | |
+| `silly-collection`: ein Bericht aus dem Cache mit denselben erkannten Mutanten wie die fünf Läufe auf demselben Commit | Gemessen, ein Fall | Lauf 46712229047 vom 01.12.2026 auf dem Tag `chapter-08-determinism`, `:pitest FROM-CACHE` im Log |
+| Operatoren der vier Projekte | Abgelesen aus `gradle/mutation-testing.gradle` auf dem Commit des jeweiligen Laufs; zwei unabhängige Lesungen stimmen überein | Dieselben vier Commits |
+| Abbruch wegen dreier fehlgeschlagener Tests im Abdeckungslauf | Belegt | `astrapi69/mystic-crypt`, Issue 309 |
+| Ein dritter Lauf verdrängt den wartenden einer Gruppe | Belegt durch das Projekt, die GitHub-Dokumentation hier nicht neu gelesen | `astrapi69/silly-collection`, Issue 103 |
+| Der nachgestellte Fall: Systemeigenschaft nur in Surefire, `mvn test` mit 16 Tests grün, PIT bricht ab, die Zeile mit `SEVERE` nennt den Test | Gemessen | Begleitprojekt, Branch `experiment/right-versions`, Tag `chapters-03-11-right-versions`, Lauf 49579382563, Job `r02-pit-environment`, Zustand 1 |
+| Mit `-Dverbose=true` steht die Zeile im Test dabei | Gemessen: `TaxOfficeTest.java:12` | Derselbe Job, Zustand 2 |
+| Die `systemPropertyVariables` von Surefire erreichen die Prozesse von PIT nicht | Gemessen: nur in Surefire bricht PIT ab, mit derselben Einstellung in `jvmArgs` läuft es | Derselbe Job, Zustände 1 und 3 |
+| PIT übernimmt andere Einstellungen von Surefire, etwa `argLine` | Belegt am Quellcode | Quellcode von PIT 1.30.2, `SurefireConfigConverter.java`, Zeilen 36 bis 43 |
+| Mit `jvmArgs`: 2 von 2 Mutanten getötet, Zeilen 3 von 4 | Gemessen; dass die unerreichte Zeile die mit `return 0` ist, hergeleitet aus dem Code und dem einen Test | Derselbe Job, Zustand 3 |
+| Mit übergebenem Land: 17 Tests grün, 2 von 2 Mutanten getötet, Zeilen 6 von 6 | Gemessen | Derselbe Job, Zustand 4 |
+| Die Ursache in `mystic-crypt` war eine andere | Hergeleitet: Dort war die Wiederholung grün, und das Projekt baut mit Gradle, ohne Surefire; der nachgestellte Fall scheitert in jedem Lauf von PIT | `astrapi69/mystic-crypt`, Issue 309 und `build.gradle` |
+| `silly-collection` bildet die Gruppe aus dem Commit | Belegt | `astrapi69/silly-collection`, Tag `RELEASE-29.1`, `.github/workflows/mutation-testing.yml`, Zeilen 25 bis 27 |
+| Aus `github.ref` gebildet, wäre es eine Gruppe je Zweig | Belegt | [GitHub Docs: Contexts reference, `github.ref`](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context) |
+| Absturz des Rechners durch gleichzeitige PIT-Läufe | Belegt durch das Projekt | `astrapi69/silly-collection`, Kommentar im Workflow `mutation-testing.yml` |
+| Die Jenkins-Pipeline: `SUCCESS` mit 15 von 15, `FAILURE` an der Schwelle, Bericht in beiden Fällen archiviert | Gemessen in Jenkins 2.580.3 mit Maven 3.9.9 und Java 21, je ein Lauf | Begleitprojekt, Branch `experiment/jenkins`, Tag `chapter-08-jenkins`, Lauf 46689085347 |
+| Das Projekt im Mutanten des Kapitels | Erfunden | Aufgabe, keine Tatsachenbehauptung |
