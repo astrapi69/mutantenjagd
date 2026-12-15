@@ -3,6 +3,9 @@
 Companion project of the book "Mutation Testing in der Praxis". The name is
 German for "mutant hunt".
 
+The full tables of sources and verification status of every chapter, for the
+German and the English edition, are in [docs/sources](docs/sources/README.md).
+
 ## Requirements
 
 - Java 21
