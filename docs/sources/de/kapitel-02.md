@@ -8,7 +8,7 @@ Siebzehn Aussagen dieses Kapitels sind belegt, vier gemessen, eine ist hergeleit
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
-| Ein Mutant stirbt nur, wenn die Stelle erreicht wird, der Zustand abweicht und der Test das Ergebnis prüft | Belegt. Die Quelle nennt vier Bedingungen und trennt das Fortpflanzen bis zur Ausgabe vom Prüfen durch den Test; das Kapitel fasst beide in der dritten Regel zusammen | Papadakis et al.: Mutation Testing Advances: An Analysis and Survey, Advances in Computers, 2019, Abschnitt 4 der [Vorabfassung](https://mutationtesting.uni.lu/survey.pdf), [doi:10.1016/bs.adcom.2018.03.015](https://doi.org/10.1016/bs.adcom.2018.03.015) |
+| Ein Mutant stirbt nur, wenn die Stelle erreicht wird, der Zustand abweicht und der Test das Ergebnis prüft | Belegt. Papadakis et al. (2019) nennen vier Bedingungen und trennen das Fortpflanzen bis zur Ausgabe vom Prüfen durch den Test; das Kapitel fasst beide in der dritten Regel zusammen | Papadakis et al.: Mutation Testing Advances: An Analysis and Survey, Advances in Computers, 2019, Abschnitt 4 der [Vorabfassung](https://mutationtesting.uni.lu/survey.pdf), [doi:10.1016/bs.adcom.2018.03.015](https://doi.org/10.1016/bs.adcom.2018.03.015) |
 | PIT führt gegen einen Mutanten nur die Tests aus, die die veränderte Zeile abdecken | Belegt | [PIT: FAQ](https://pitest.org/faq) |
 | Standard-Operatoren von PIT: Conditionals Boundary, Increments, Invert Negatives, Math, Negate Conditionals, Void Method Calls und die Return-Mutatoren | Belegt | [PIT: Mutators](https://pitest.org/quickstart/mutators) |
 | Remove Conditionals ist in PIT nicht standardmäßig aktiv | Belegt, Text korrigiert | [PIT: Mutators](https://pitest.org/quickstart/mutators) |

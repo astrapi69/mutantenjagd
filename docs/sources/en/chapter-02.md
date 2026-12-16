@@ -8,7 +8,7 @@ Seventeen statements in this chapter are sourced, four measured, one is derived,
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
-| A mutant dies only if the location is reached, the state differs, and the test checks the result | Sourced. The source names four conditions and separates propagation to the output from checking by the test; the chapter combines both in the third rule | Papadakis et al.: Mutation Testing Advances: An Analysis and Survey, Advances in Computers, 2019, Section 4 of the [preprint](https://mutationtesting.uni.lu/survey.pdf), [doi:10.1016/bs.adcom.2018.03.015](https://doi.org/10.1016/bs.adcom.2018.03.015) |
+| A mutant dies only if the location is reached, the state differs, and the test checks the result | Sourced. Papadakis et al. (2019) name four conditions and separate propagation to the output from checking by the test; the chapter combines both in the third rule | Papadakis et al.: Mutation Testing Advances: An Analysis and Survey, Advances in Computers, 2019, Section 4 of the [preprint](https://mutationtesting.uni.lu/survey.pdf), [doi:10.1016/bs.adcom.2018.03.015](https://doi.org/10.1016/bs.adcom.2018.03.015) |
 | Against a mutant, PIT executes only the tests that cover the changed line | Sourced | [PIT: FAQ](https://pitest.org/faq) |
 | PIT's default operators: Conditionals Boundary, Increments, Invert Negatives, Math, Negate Conditionals, Void Method Calls, and the return mutators | Sourced | [PIT: Mutators](https://pitest.org/quickstart/mutators) |
 | Remove Conditionals isn't active by default in PIT | Sourced, text corrected | [PIT: Mutators](https://pitest.org/quickstart/mutators) |
