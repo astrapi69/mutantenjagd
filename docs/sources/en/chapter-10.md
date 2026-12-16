@@ -4,7 +4,7 @@ Sources and verification status of Chapter 10 of the book “Mutation Testing in
 
 ## Sources and Verification Status
 
-Where the table names nothing else, the measured values come from the companion project `astrapi69/mutantenjagd`, branch `experiment/chapter-10`, tag `chapter-10-score-as-target`, run 46714556046, with PIT 1.30.2, all runs on one machine and restricted to the package `legacy`. Every value comes from a run.
+Where the table names nothing else, the measured values come from the companion project `astrapi69/mutantenjagd`, branch `experiment/chapter-10`, tag `chapter-10-score-as-target`, run 46714556046, with PIT 1.30.2, all runs on one machine and restricted to the package `legacy`. Every value comes from a single run.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
