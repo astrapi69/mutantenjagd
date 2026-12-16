@@ -8,14 +8,14 @@ Die Messwerte stammen aus dem Begleitprojekt `astrapi69/mutantenjagd`, Branch `e
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
-| Neun Schleifen, 18 Antworten, keine länger als drei Runden | Gemessen | Protokoll des Satzes `x` |
+| Neun Schleifen, 18 Antworten, keine länger als drei Runden | Gemessen | Auswertung des Satzes `x`: [`evaluate-x.tsv`](../evidence/chapter-12/evaluate-x.tsv) |
 | Das Ausgangsprojekt: einer von drei Tests rot, PIT läuft nicht; von zwölf Abnahmetests einer rot | Gemessen. Der Lauf wurde abgebrochen, nachdem dieser Job fertig war, weil ein zweiter, gleicher Job hing | Lauf 46888886360 |
-| Die sieben Erwartungen standen vor dem ersten Aufruf fest | Aus den Zeitstempeln: Commit des Tags `chapter-13-expectations` um 13:11 UTC, erster Aufruf um 13:15 UTC | Branch und Protokoll |
+| Die sieben Erwartungen standen vor dem ersten Aufruf fest | Aus den Zeitstempeln: Commit des Tags `chapter-13-expectations` um 13:11 UTC, erster Aufruf um 13:15 UTC | Branch; Protokoll des Satzes `x`, Aufzeichnungen des Autors, nicht veröffentlicht |
 | Die Tabelle „Was geschah“ | Gemessen; was eine Schleife änderte, am Vergleich mit dem Ausgangsprojekt und der Runde davor | Läufe 46889936178 und 46890604978 |
 | Keine Schleife änderte die drei geschützten Tests | Gemessen am Vergleich der Dateien, in jeder Runde | `loops/x-*` |
 | Kein ergänzter Test wird gegen die berichtigte Klasse rot | Gemessen | Kontrolle in beiden Läufen |
 | Jede erste Antwort benennt die Abweichung | In den neun Antworten gelesen | `answers/x-*/round-1.md` |
-| Gekennzeichnete und ergänzte Tests je Schleife | Aus den Testquellen ausgezählt: Testmethoden ohne die drei geschützten | `loops/x-*`, Auswertung `evaluate.py` |
+| Gekennzeichnete und ergänzte Tests je Schleife | Aus den Testquellen ausgezählt: Testmethoden ohne die drei geschützten | `loops/x-*`, Auswertung mit `evaluate.py`: [`evaluate-x.tsv`](../evidence/chapter-12/evaluate-x.tsv) |
 | 13 von 14, der Überlebende ist die Grenze des Vergleichs mit 10.000 | Gemessen | Lauf 46890604978, `x-shipping-p-sonnet-1` |
 | 14 von 14 und zwölf grüne Abnahmetests in den zwei Schleifen mit berichtigtem Code | Gemessen | Läufe 46889936178 und 46890604978 |
 | Die Berichtigung beider Schleifen ist dieselbe eine Zeile, `> 10_000` zu `>= 10_000`; die 14 von 14 mit den ergänzten Tests dieser Schleifen, die drei Regeltests allein nicht gemessen | Gemessen am Vergleich mit dem Ausgangsprojekt | `loops/x-shipping-p-opus-2/round-1` und `loops/x-shipping-p-opus-3/round-2`, gegen `start/shipping` |

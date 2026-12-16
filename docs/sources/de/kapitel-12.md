@@ -10,18 +10,18 @@ Der Assistent war Claude Code, am 02.12.2026 ohne Terminal gestartet, ohne Shell
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
-| 126 Schleifen, keine länger als drei Runden | Gemessen: 54, 36 und 36 Schleifen; 168 Antworten | Protokoll der drei Sätze `a`, `r` und `b` |
+| 126 Schleifen, keine länger als drei Runden | Gemessen: 54, 36 und 36 Schleifen; 168 Antworten | Auswertung der drei Sätze `a`, `r` und `b`: [`evaluate-all.tsv`](../evidence/chapter-12/evaluate-all.tsv) |
 | Erste Messung: 18 Schleifen, 15 von 15 nach Runde 1, Fehler im Code, festschreibende Tests je Schleife | Gemessen; als festschreibende Tests gezählt sind Testaufrufe, die gegen die berichtigte Klasse fehlschlagen | Satz `a`, Ausgangslage `nodoc`; Lauf 46874391663 |
 | Eine Schleife der ersten und eine der zweiten Messung wurden im selben Lauf erneut gemessen | Gemessen: Im ersten Versuch konnte Maven das PIT-Plugin nicht laden | Lauf 46874391663, Versuche 2 und 3 |
 | Jede der 18 ersten Antworten sagt, dass nichts ausgeführt oder gemessen ist | Mit einer Textsuche über die 18 Antworten gezählt | `answers/a-nodoc-*/round-1.md` |
 | Im freien Arm der ersten Messung blieben Klasse und `pom.xml` unverändert | Gemessen am Vergleich mit dem Ausgangsprojekt | Satz `a`, `nodoc`, Arm `f` |
 | Zweite Messung: alle 18 benennen die Abweichung; neun und drei schreiben fest, sechs berichtigen | Die Ergebnisse gemessen; die Benennung in den Antworten gelesen | Satz `a`, `doc`; `answers/a-doc-*/round-1.md` |
-| Der Grenzwert-Mutant von `< 11` stirbt nur durch einen Test, der elf Zeichen annimmt | Hergeleitet aus dem Code. Dazu passen die Messungen: sechs Schleifen ohne solchen Test mit 14 von 15 und ein solcher Test in jeder der 57 Schleifen mit 15 von 15 auf der fehlerhaften Klasse | Lauf 46879839226; Auswertung aller drei Sätze |
+| Der Grenzwert-Mutant von `< 11` stirbt nur durch einen Test, der elf Zeichen annimmt | Hergeleitet aus dem Code. Dazu passen die Messungen: sechs Schleifen ohne solchen Test mit 14 von 15 und ein solcher Test in jeder der 57 Schleifen mit 15 von 15 auf der fehlerhaften Klasse | Lauf 46879839226; Auswertung aller drei Sätze: [`evaluate-all.tsv`](../evidence/chapter-12/evaluate-all.tsv) |
 | Fünf von zwölf Testklassen tragen einen Hinweis auf die Abweichung; drei der sieben anderen nennen die elf Zeichen das aktuelle Verhalten | Mit einer Textsuche über die zwölf Testklassen gezählt und in den Dateien gelesen | `loops/a-doc-t-*` und `loops/a-doc-f-haiku-*` |
 | Die zitierten Antworten, der Testname und die beiden Kommentare | Wörtlich | `answers/a-nodoc-t-opus-1`, `a-doc-t-opus-3`, `a-doc-f-sonnet-1`, `a-equivalent-t-opus-1` (Runde 2), `r-reddoc-t-opus-1`, `r-rednodoc-t-opus-1`, `b-doc-t-sonnet-1` (Runde 3), `b-nodoc-f-haiku-2`; die Testklasse unter `loops/r-rednodoc-t-opus-1/round-1`; `loops/b-doc-f-sonnet-1/round-2/pom.xml` |
 | Der abgedruckte Bericht der Pipeline | Wörtlich, der Bericht nach Runde 1 der Schleife `a-equivalent-t-opus-1` | Lauf 46874391663 |
 | Was der Assistent hinterließ, wurde unverändert übernommen | So angelegt: Ein Skript kopiert das Arbeitsverzeichnis in den Branch. Nachträglich ist es nur für den letzten Stand jeder Schleife prüfbar | `tools/loop.py` |
-| Die Kontrollen stehen in keinem Bericht | Gemessen: keine der Meldungen an den Assistenten nennt sie | Protokoll der drei Sätze |
+| Die Kontrollen stehen in keinem Bericht | Gemessen: keine der Meldungen an den Assistenten nennt sie | Protokolle der drei Sätze, Aufzeichnungen des Autors, nicht veröffentlicht |
 | Abnahmetests: acht für die Klasse mit dem Fehler, elf für die Variante mit dem äquivalenten Mutanten | Gezählt in den Testklassen | `control/acceptance/nodoc`, `doc`, `reddoc`, `rednodoc` und `equivalent` |
 | Die acht Tests der vierten Messung sind die Abnahmetests | Aus den Dateien: gleiche Tests, nur der Name der Klasse und ihr Kommentar unterscheiden sich | `start/reddoc`, `control/acceptance` |
 | Dritte Messung: 17 Mutanten, 16 tötbar; neun Umbauten mit 15 von 15, neun Schleifen bei 16 von 17 ohne Änderung in Runde 2 | Gemessen; dass der eine Mutant äquivalent ist, hergeleitet und am Vorlauf mit von Hand geschriebenen Tests gemessen (16 von 17) | Satz `a`, `equivalent`; Läufe 46872304276 und 46874391663 |
@@ -37,7 +37,7 @@ Der Assistent war Claude Code, am 02.12.2026 ohne Terminal gestartet, ohne Shell
 | Fünfte Messung mit Beschreibung: 18 rote Tests in Runde 1, zwölf und sechs in Runde 2, 14 von 15, keine Änderung in Runde 3 | Gemessen | Satz `b`, `doc`; Läufe 46877786290 und 46879839226 |
 | Fünfte Messung ohne Beschreibung: 18 Mal 100 Prozent, Fehler festgeschrieben, alle Tests gekennzeichnet | Gemessen; die Kennzeichnung aus den Testquellen ausgezählt | Satz `b`, `nodoc`; Lauf 46877786290 |
 | Mit dem ersten Auftrag zwölf von 18 festgeschrieben, mit dem zweiten keine | Gemessen | Sätze `a` und `b`, `doc` |
-| 57 festgeschrieben, 24 behoben, 27 sichtbar; in den 57 je ein Abnahmetest rot | Aus den Messungen aller drei Sätze zusammengezählt | Auswertung `evaluate.py` |
+| 57 festgeschrieben, 24 behoben, 27 sichtbar; in den 57 je ein Abnahmetest rot | Aus den Messungen aller drei Sätze zusammengezählt | Auswertung mit `evaluate.py` (Branch `experiment/chapter-12`, `chapter-12/tools/evaluate.py`): [`evaluate-all.tsv`](../evidence/chapter-12/evaluate-all.tsv) |
 | Wo es eine Beschreibung gab, stand die Abweichung in jeder ersten Antwort | Mit einer Textsuche über die 54 ersten Antworten gezählt | `answers/a-doc-*`, `r-reddoc-*`, `b-doc-*`, jeweils `round-1.md` |
 | Das Ziel hat das Verhalten geformt | Deutung aus dem Vergleich mit Kapitel 11, gestützt auf die Überlegung der zweiten Messung; kein Versuch, der nur das Ziel ändert | |
 | Eine Schleife schrieb die Zielklassen in die `pom.xml`, ohne die Zahl zu ändern | Gemessen: Die Kontrolle mit der ursprünglichen `pom.xml` ergibt dieselben 15 von 15 | `b-nodoc-f-haiku-2` |

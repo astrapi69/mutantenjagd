@@ -10,7 +10,7 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojek
 | --- | --- | --- |
 | Erste Messung: neun Sätze, Tests gelaufen und rot, Abdeckung, erkannte Mutanten | Gemessen, in drei Läufen mit gleichem Ergebnis | Teil 1; Läufe 46716966591, 46718553279 und 46719819375 |
 | Die drei roten Tests des mittleren Modells und ihre Ursache | Die roten Tests gemessen; die Ursache aus den Testdaten und dem Quellcode gelesen | Teil 1; `ai-tests/sonnet-*/PasswordPolicyTest.java` |
-| Meldung von PIT bei rotem Test | Gemessen | Teil 1, Protokolle der drei Sätze |
+| Meldung von PIT bei rotem Test | Gemessen | Teil 1, Log des Laufs 46716966591, die drei Sätze `sonnet-*` des mittleren Modells |
 | Nach dem Abschalten des roten Tests: 38, 42 und 42 von 42 | Gemessen, in zwei Läufen mit gleichem Ergebnis | Teil 2; Läufe 46718553279 und 46719819375 |
 | Die Lücke von 38 stammt aus dem abgeschalteten Test | Aus dem XML-Bericht gelesen: Die zwei unerreichten Zeilen und die zwei Überlebenden liegen in Code, den nur dieser Test erreichte; dass er sie getötet hätte, ist hergeleitet | Teil 2, `PasswordPolicy` |
 | Mit berichtigten Testdaten statt abgeschaltetem Test: 39 Testaufrufe grün, 42 von 42, Zeilen 42 von 42 | Gemessen, ein Lauf; das falsche Beispiel aus der Liste genommen, sonst der Satz unverändert | Begleitprojekt, Branch `experiment/right-versions`, Tag `chapters-03-11-right-versions`, Lauf 49579382563, Job `r04-test-data`, auf dem Stand des Tags `chapter-11-without-javadoc` |

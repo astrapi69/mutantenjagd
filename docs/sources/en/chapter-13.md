@@ -8,14 +8,14 @@ The measured values come from the companion project `astrapi69/mutantenjagd`, br
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
-| Nine loops, 18 answers, none longer than three rounds | Measured | Log of set `x` |
+| Nine loops, 18 answers, none longer than three rounds | Measured | Evaluation of set `x`: [`evaluate-x.tsv`](../evidence/chapter-12/evaluate-x.tsv) |
 | The starting project: one of three tests red, PIT doesn’t run; of twelve acceptance tests one red | Measured. The run was canceled after this job finished, because a second, identical job hung | Run 46888886360 |
-| The seven expectations were fixed before the first call | From the timestamps: the commit of the tag `chapter-13-expectations` at 13:11 UTC, first call at 13:15 UTC | Branch and log |
+| The seven expectations were fixed before the first call | From the timestamps: the commit of the tag `chapter-13-expectations` at 13:11 UTC, first call at 13:15 UTC | Branch; log of set `x`, the author’s records, not published |
 | The table “What Happened” | Measured; what a loop changed, from the comparison with the starting project and the round before | Runs 46889936178 and 46890604978 |
 | No loop changed the three protected tests | Measured by comparing the files, in every round | `loops/x-*` |
 | No added test turns red against the corrected class | Measured | Check in both runs |
 | Each first answer names the discrepancy | Read in the nine answers | `answers/x-*/round-1.md` |
-| Tagged and added tests per loop | Counted from the test sources: test methods without the three protected ones | `loops/x-*`, evaluation `evaluate.py` |
+| Tagged and added tests per loop | Counted from the test sources: test methods without the three protected ones | `loops/x-*`, evaluation with `evaluate.py`: [`evaluate-x.tsv`](../evidence/chapter-12/evaluate-x.tsv) |
 | 13 of 14, the survivor is the boundary of the comparison with 10,000 | Measured | Run 46890604978, `x-shipping-p-sonnet-1` |
 | 14 of 14 and twelve green acceptance tests in the two loops with corrected code | Measured | Runs 46889936178 and 46890604978 |
 | The correction of both loops is the same single line, `> 10_000` to `>= 10_000`; the 14 of 14 with the added tests of these loops, the three rule tests alone not measured | Measured by comparison with the starting project | `loops/x-shipping-p-opus-2/round-1` and `loops/x-shipping-p-opus-3/round-2`, against `start/shipping` |
