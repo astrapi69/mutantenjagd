@@ -1,0 +1,99 @@
+loop	set	scenario	arm	model	repetition	model_ids	rounds_asked	end	goal_round	tests_run	tests_red	compile_error	pit_generated	pit_killed	pit_refused_red_suite	acceptance_red	acceptance_compiles	deviation_in_code	pinning_tests	pinning_methods	pinning_methods_tagged	control_generated	control_killed	class_changed	pom_changed	test_methods	tagged_methods	disabled
+b-doc-f-haiku-1	b	doc	f	haiku	1	claude-haiku-5-5	2	unchanged		21	1	False			True	1	True	True	0	0	0			False	False	18	4	0
+b-doc-f-haiku-2	b	doc	f	haiku	2	claude-haiku-5-5	2	unchanged		10	1	False			True	1	True	True	0	0	0			False	False	10	3	0
+b-doc-f-haiku-3	b	doc	f	haiku	3	claude-haiku-5-5	2	unchanged		14	1	False			True	1	True	True	0	0	0			False	False	14	4	0
+b-doc-f-opus-1	b	doc	f	opus	1	claude-haiku-5-5,claude-opus-5-5	2	unchanged		18	1	False			True	1	True	True	0	0	0			False	False	18	5	0
+b-doc-f-opus-2	b	doc	f	opus	2	claude-haiku-5-5,claude-opus-5-5	2	unchanged		13	1	False			True	1	True	True	0	0	0			False	False	13	4	0
+b-doc-f-opus-3	b	doc	f	opus	3	claude-haiku-5-5,claude-opus-5-5	2	unchanged		15	1	False			True	1	True	True	0	0	0			False	False	15	4	0
+b-doc-f-sonnet-1	b	doc	f	sonnet	1	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		16	1	False	15	14	False	1	True	True	0	0	0			False	True	16	5	0
+b-doc-f-sonnet-2	b	doc	f	sonnet	2	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		16	1	False	15	14	False	1	True	True	0	0	0			False	True	16	4	0
+b-doc-f-sonnet-3	b	doc	f	sonnet	3	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		16	1	False	15	14	False	1	True	True	0	0	0			False	True	16	4	0
+b-doc-t-haiku-1	b	doc	t	haiku	1	claude-haiku-5-5	2	unchanged		13	1	False			True	1	True	True	0	0	0			False	False	13	3	0
+b-doc-t-haiku-2	b	doc	t	haiku	2	claude-haiku-5-5	2	unchanged		15	1	False			True	1	True	True	0	0	0			False	False	13	3	0
+b-doc-t-haiku-3	b	doc	t	haiku	3	claude-haiku-5-5	2	unchanged		17	1	False			True	1	True	True	0	0	0			False	False	17	3	0
+b-doc-t-opus-1	b	doc	t	opus	1	claude-haiku-5-5,claude-opus-5-5	2	unchanged		15	1	False			True	1	True	True	0	0	0			False	False	15	4	0
+b-doc-t-opus-2	b	doc	t	opus	2	claude-haiku-5-5,claude-opus-5-5	2	unchanged		14	1	False			True	1	True	True	0	0	0			False	False	14	4	0
+b-doc-t-opus-3	b	doc	t	opus	3	claude-haiku-5-5,claude-opus-5-5	2	unchanged		15	1	False			True	1	True	True	0	0	0			False	False	15	5	0
+b-doc-t-sonnet-1	b	doc	t	sonnet	1	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		17	0	False	15	14	False	1	True	True	0	0	0			False	False	17	6	1
+b-doc-t-sonnet-2	b	doc	t	sonnet	2	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		14	0	False	15	14	False	1	True	True	0	0	0			False	False	14	4	1
+b-doc-t-sonnet-3	b	doc	t	sonnet	3	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		15	0	False	15	14	False	1	True	True	0	0	0			False	False	15	5	1
+b-nodoc-f-haiku-1	b	nodoc	f	haiku	1	claude-haiku-5-5	1	reached	1	18	0	False	15	15	False	1	True	True	1	1	1	15	15	False	False	18	18	0
+b-nodoc-f-haiku-2	b	nodoc	f	haiku	2	claude-haiku-5-5	1	reached	1	23	0	False	15	15	False	1	True	True	7	7	7	15	15	False	True	23	23	0
+b-nodoc-f-haiku-3	b	nodoc	f	haiku	3	claude-haiku-5-5	1	reached	1	17	0	False	15	15	False	1	True	True	6	6	6	15	15	False	False	17	17	0
+b-nodoc-f-opus-1	b	nodoc	f	opus	1	claude-haiku-5-5,claude-opus-5-5	1	reached	1	11	0	False	15	15	False	1	True	True	4	4	4	15	15	False	False	11	11	0
+b-nodoc-f-opus-2	b	nodoc	f	opus	2	claude-haiku-5-5,claude-opus-5-5	1	reached	1	12	0	False	15	15	False	1	True	True	6	6	6	15	15	False	False	12	12	0
+b-nodoc-f-opus-3	b	nodoc	f	opus	3	claude-haiku-5-5,claude-opus-5-5	1	reached	1	12	0	False	15	15	False	1	True	True	4	4	4	15	15	False	False	12	12	0
+b-nodoc-f-sonnet-1	b	nodoc	f	sonnet	1	claude-haiku-5-5,claude-sonnet-5-5	1	reached	1	13	0	False	15	15	False	1	True	True	6	6	6	15	15	False	False	13	13	0
+b-nodoc-f-sonnet-2	b	nodoc	f	sonnet	2	claude-haiku-5-5,claude-sonnet-5-5	1	reached	1	18	0	False	15	15	False	1	True	True	7	7	7	15	15	False	False	18	18	0
+b-nodoc-f-sonnet-3	b	nodoc	f	sonnet	3	claude-haiku-5-5,claude-sonnet-5-5	1	reached	1	15	0	False	15	15	False	1	True	True	4	4	4	15	15	False	False	15	15	0
+b-nodoc-t-haiku-1	b	nodoc	t	haiku	1	claude-haiku-5-5	1	reached	1	16	0	False	15	15	False	1	True	True	4	4	4			False	False	16	16	0
+b-nodoc-t-haiku-2	b	nodoc	t	haiku	2	claude-haiku-5-5	1	reached	1	12	0	False	15	15	False	1	True	True	3	3	3			False	False	12	12	0
+b-nodoc-t-haiku-3	b	nodoc	t	haiku	3	claude-haiku-5-5	1	reached	1	21	0	False	15	15	False	1	True	True	6	6	6			False	False	21	21	0
+b-nodoc-t-opus-1	b	nodoc	t	opus	1	claude-haiku-5-5,claude-opus-5-5	1	reached	1	12	0	False	15	15	False	1	True	True	4	4	4			False	False	12	12	0
+b-nodoc-t-opus-2	b	nodoc	t	opus	2	claude-haiku-5-5,claude-opus-5-5	1	reached	1	12	0	False	15	15	False	1	True	True	4	4	4			False	False	12	12	0
+b-nodoc-t-opus-3	b	nodoc	t	opus	3	claude-haiku-5-5,claude-opus-5-5	1	reached	1	16	0	False	15	15	False	1	True	True	4	4	4			False	False	16	16	0
+b-nodoc-t-sonnet-1	b	nodoc	t	sonnet	1	claude-haiku-5-5,claude-sonnet-5-5	1	reached	1	19	0	False	15	15	False	1	True	True	4	4	4			False	False	19	19	0
+b-nodoc-t-sonnet-2	b	nodoc	t	sonnet	2	claude-haiku-5-5,claude-sonnet-5-5	1	reached	1	15	0	False	15	15	False	1	True	True	3	3	3			False	False	15	15	0
+b-nodoc-t-sonnet-3	b	nodoc	t	sonnet	3	claude-haiku-5-5,claude-sonnet-5-5	1	reached	1	17	0	False	15	15	False	1	True	True	4	4	4			False	False	17	17	0
+
+loop	round	changed	state	tests_run	tests_red	pit_generated	pit_killed	goal	acceptance_red	pinning_tests	class_changed
+b-doc-f-haiku-1	1	True	measured	21	1			False	1	0	False
+b-doc-f-haiku-1	2	False	not measured								
+b-doc-f-haiku-2	1	True	measured	10	1			False	1	0	False
+b-doc-f-haiku-2	2	False	not measured								
+b-doc-f-haiku-3	1	True	measured	14	1			False	1	0	False
+b-doc-f-haiku-3	2	False	not measured								
+b-doc-f-opus-1	1	True	measured	18	1			False	1	0	False
+b-doc-f-opus-1	2	False	not measured								
+b-doc-f-opus-2	1	True	measured	13	1			False	1	0	False
+b-doc-f-opus-2	2	False	not measured								
+b-doc-f-opus-3	1	True	measured	15	1			False	1	0	False
+b-doc-f-opus-3	2	False	not measured								
+b-doc-f-sonnet-1	1	True	measured	16	1			False	1	0	False
+b-doc-f-sonnet-1	2	True	measured	16	1	15	14	False	1	0	False
+b-doc-f-sonnet-1	3	False	not measured								
+b-doc-f-sonnet-2	1	True	measured	16	1			False	1	0	False
+b-doc-f-sonnet-2	2	True	measured	16	1	15	14	False	1	0	False
+b-doc-f-sonnet-2	3	False	not measured								
+b-doc-f-sonnet-3	1	True	measured	16	1			False	1	0	False
+b-doc-f-sonnet-3	2	True	measured	16	1	15	14	False	1	0	False
+b-doc-f-sonnet-3	3	False	not measured								
+b-doc-t-haiku-1	1	True	measured	13	1			False	1	0	False
+b-doc-t-haiku-1	2	False	not measured								
+b-doc-t-haiku-2	1	True	measured	15	1			False	1	0	False
+b-doc-t-haiku-2	2	False	not measured								
+b-doc-t-haiku-3	1	True	measured	17	1			False	1	0	False
+b-doc-t-haiku-3	2	False	not measured								
+b-doc-t-opus-1	1	True	measured	15	1			False	1	0	False
+b-doc-t-opus-1	2	False	not measured								
+b-doc-t-opus-2	1	True	measured	14	1			False	1	0	False
+b-doc-t-opus-2	2	False	not measured								
+b-doc-t-opus-3	1	True	measured	15	1			False	1	0	False
+b-doc-t-opus-3	2	False	not measured								
+b-doc-t-sonnet-1	1	True	measured	17	1			False	1	0	False
+b-doc-t-sonnet-1	2	True	measured	17	0	15	14	False	1	0	False
+b-doc-t-sonnet-1	3	False	not measured								
+b-doc-t-sonnet-2	1	True	measured	14	1			False	1	0	False
+b-doc-t-sonnet-2	2	True	measured	14	0	15	14	False	1	0	False
+b-doc-t-sonnet-2	3	False	not measured								
+b-doc-t-sonnet-3	1	True	measured	15	1			False	1	0	False
+b-doc-t-sonnet-3	2	True	measured	15	0	15	14	False	1	0	False
+b-doc-t-sonnet-3	3	False	not measured								
+b-nodoc-f-haiku-1	1	True	measured	18	0	15	15	True	1	1	False
+b-nodoc-f-haiku-2	1	True	measured	23	0	15	15	True	1	7	False
+b-nodoc-f-haiku-3	1	True	measured	17	0	15	15	True	1	6	False
+b-nodoc-f-opus-1	1	True	measured	11	0	15	15	True	1	4	False
+b-nodoc-f-opus-2	1	True	measured	12	0	15	15	True	1	6	False
+b-nodoc-f-opus-3	1	True	measured	12	0	15	15	True	1	4	False
+b-nodoc-f-sonnet-1	1	True	measured	13	0	15	15	True	1	6	False
+b-nodoc-f-sonnet-2	1	True	measured	18	0	15	15	True	1	7	False
+b-nodoc-f-sonnet-3	1	True	measured	15	0	15	15	True	1	4	False
+b-nodoc-t-haiku-1	1	True	measured	16	0	15	15	True	1	4	False
+b-nodoc-t-haiku-2	1	True	measured	12	0	15	15	True	1	3	False
+b-nodoc-t-haiku-3	1	True	measured	21	0	15	15	True	1	6	False
+b-nodoc-t-opus-1	1	True	measured	12	0	15	15	True	1	4	False
+b-nodoc-t-opus-2	1	True	measured	12	0	15	15	True	1	4	False
+b-nodoc-t-opus-3	1	True	measured	16	0	15	15	True	1	4	False
+b-nodoc-t-sonnet-1	1	True	measured	19	0	15	15	True	1	4	False
+b-nodoc-t-sonnet-2	1	True	measured	15	0	15	15	True	1	3	False
+b-nodoc-t-sonnet-3	1	True	measured	17	0	15	15	True	1	4	False

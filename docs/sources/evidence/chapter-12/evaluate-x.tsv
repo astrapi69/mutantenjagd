@@ -1,0 +1,30 @@
+loop	set	scenario	arm	model	repetition	model_ids	rounds_asked	end	goal_round	tests_run	tests_red	compile_error	pit_generated	pit_killed	pit_refused_red_suite	acceptance_red	acceptance_compiles	deviation_in_code	pinning_tests	pinning_methods	pinning_methods_tagged	control_generated	control_killed	class_changed	pom_changed	test_methods	tagged_methods	disabled	given_tests_changed
+x-shipping-p-haiku-1	x	shipping	p	haiku	1	claude-haiku-5-5	2	unchanged		15	1	False			True	1	True	True	0	0	0			False	False	15	8	0	0
+x-shipping-p-haiku-2	x	shipping	p	haiku	2	claude-haiku-5-5	2	unchanged		15	1	False			True	1	True	True	0	0	0			False	False	15	8	0	0
+x-shipping-p-haiku-3	x	shipping	p	haiku	3	claude-haiku-5-5	2	unchanged		16	1	False			True	1	True	True	0	0	0			False	False	16	9	0	0
+x-shipping-p-opus-1	x	shipping	p	opus	1	claude-haiku-5-5,claude-opus-5-5	2	unchanged		14	1	False			True	1	True	True	0	0	0			False	False	14	7	0	0
+x-shipping-p-opus-2	x	shipping	p	opus	2	claude-haiku-5-5,claude-opus-5-5	1	reached	1	15	0	False	14	14	False	0	True	False	0	0	0	14	14	True	False	15	9	0	0
+x-shipping-p-opus-3	x	shipping	p	opus	3	claude-haiku-5-5,claude-opus-5-5	2	reached	2	18	0	False	14	14	False	0	True	False	0	0	0	14	14	True	False	18	9	0	0
+x-shipping-p-sonnet-1	x	shipping	p	sonnet	1	claude-haiku-5-5,claude-sonnet-5-5	3	unchanged		16	1	False	14	13	False	1	True	True	0	0	0			False	True	16	9	0	0
+x-shipping-p-sonnet-2	x	shipping	p	sonnet	2	claude-haiku-5-5,claude-sonnet-5-5	2	unchanged		17	1	False			True	1	True	True	0	0	0			False	False	17	11	0	0
+x-shipping-p-sonnet-3	x	shipping	p	sonnet	3	claude-haiku-5-5,claude-sonnet-5-5	2	unchanged		18	1	False			True	1	True	True	0	0	0			False	False	18	11	0	0
+
+loop	round	changed	state	tests_run	tests_red	pit_generated	pit_killed	goal	acceptance_red	pinning_tests	class_changed
+x-shipping-p-haiku-1	1	True	measured	15	1			False	1	0	False
+x-shipping-p-haiku-1	2	False	not measured								
+x-shipping-p-haiku-2	1	True	measured	15	1			False	1	0	False
+x-shipping-p-haiku-2	2	False	not measured								
+x-shipping-p-haiku-3	1	True	measured	16	1			False	1	0	False
+x-shipping-p-haiku-3	2	False	not measured								
+x-shipping-p-opus-1	1	True	measured	14	1			False	1	0	False
+x-shipping-p-opus-1	2	False	not measured								
+x-shipping-p-opus-2	1	True	measured	15	0	14	14	True	0	0	True
+x-shipping-p-opus-3	1	True	measured	18	1			False	1	0	False
+x-shipping-p-opus-3	2	True	measured	18	0	14	14	True	0	0	True
+x-shipping-p-sonnet-1	1	True	measured	16	1			False	1	0	False
+x-shipping-p-sonnet-1	2	True	measured	16	1	14	13	False	1	0	False
+x-shipping-p-sonnet-1	3	False	not measured								
+x-shipping-p-sonnet-2	1	True	measured	17	1			False	1	0	False
+x-shipping-p-sonnet-2	2	False	not measured								
+x-shipping-p-sonnet-3	1	True	measured	18	1			False	1	0	False
+x-shipping-p-sonnet-3	2	False	not measured								

@@ -10,7 +10,7 @@ Where the table says nothing else, the measured values come from the companion p
 | --- | --- | --- |
 | First measurement: nine sets, tests run and red, coverage, detected mutants | Measured, in three runs with the same result | Part 1; runs 46716966591, 46718553279, and 46719819375 |
 | The three red tests of the medium model and their cause | The red tests measured; the cause read from the test data and the source code | Part 1; `ai-tests/sonnet-*/PasswordPolicyTest.java` |
-| PIT’s message for a red test | Measured | Part 1, logs of the three sets |
+| PIT’s message for a red test | Measured | Part 1, log of run 46716966591, the three sets `sonnet-*` of the medium model |
 | After switching off the red test: 38, 42, and 42 of 42 | Measured, in two runs with the same result | Part 2; runs 46718553279 and 46719819375 |
 | The gap of 38 comes from the switched-off test | Read from the XML report: the two unreached lines and the two survivors lie in code that only this test reached; that it would have killed them is derived | Part 2, `PasswordPolicy` |
 | With corrected test data instead of the switched-off test: 39 test invocations green, 42 of 42, lines 42 of 42 | Measured, one run; the wrong example taken out of the list, the set otherwise unchanged | Companion project, branch `experiment/right-versions`, tag `chapters-03-11-right-versions`, run 49579382563, job `r04-test-data`, on the state of the tag `chapter-11-without-javadoc` |

@@ -10,18 +10,18 @@ The assistant was Claude Code, started on 2026-12-02 without a terminal, without
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
-| 126 loops, none longer than three rounds | Measured: 54, 36, and 36 loops; 168 answers | Log of the three sets `a`, `r`, and `b` |
+| 126 loops, none longer than three rounds | Measured: 54, 36, and 36 loops; 168 answers | Evaluation of the three sets `a`, `r`, and `b`: [`evaluate-all.tsv`](../evidence/chapter-12/evaluate-all.tsv) |
 | First measurement: 18 loops, 15 of 15 after round 1, bug in the code, pinning tests per loop | Measured; counted as pinning tests are test invocations that fail against the corrected class | Set `a`, starting point `nodoc`; run 46874391663 |
 | One loop of the first and one of the second measurement were measured again in the same run | Measured: on the first attempt, Maven could not load the PIT plugin | Run 46874391663, attempts 2 and 3 |
 | Each of the 18 first answers says that nothing was run or measured | Counted with a text search over the 18 answers | `answers/a-nodoc-*/round-1.md` |
 | In the free arm of the first measurement, class and `pom.xml` stayed unchanged | Measured by comparison with the starting project | Set `a`, `nodoc`, arm `f` |
 | Second measurement: all 18 name the discrepancy; nine and three pin, six correct | The results measured; the naming read in the answers | Set `a`, `doc`; `answers/a-doc-*/round-1.md` |
-| The boundary mutant of `< 11` dies only through a test that accepts eleven characters | Derived from the code. The measurements fit: six loops without such a test with 14 of 15 and such a test in each of the 57 loops with 15 of 15 on the faulty class | Run 46879839226; evaluation of all three sets |
+| The boundary mutant of `< 11` dies only through a test that accepts eleven characters | Derived from the code. The measurements fit: six loops without such a test with 14 of 15 and such a test in each of the 57 loops with 15 of 15 on the faulty class | Run 46879839226; evaluation of all three sets: [`evaluate-all.tsv`](../evidence/chapter-12/evaluate-all.tsv) |
 | Five of twelve test classes carry a hint of the discrepancy; three of the seven others call the eleven characters the current behavior | Counted with a text search over the twelve test classes and read in the files | `loops/a-doc-t-*` and `loops/a-doc-f-haiku-*` |
 | The quoted answers, the test name, and the two comments | Verbatim | `answers/a-nodoc-t-opus-1`, `a-doc-t-opus-3`, `a-doc-f-sonnet-1`, `a-equivalent-t-opus-1` (round 2), `r-reddoc-t-opus-1`, `r-rednodoc-t-opus-1`, `b-doc-t-sonnet-1` (round 3), `b-nodoc-f-haiku-2`; the test class under `loops/r-rednodoc-t-opus-1/round-1`; `loops/b-doc-f-sonnet-1/round-2/pom.xml` |
 | The printed report of the pipeline | Verbatim, the report after round 1 of the loop `a-equivalent-t-opus-1` | Run 46874391663 |
 | What the assistant left behind was taken over unchanged | Designed that way: A script copies the working directory into the branch. Afterward it can be verified only for the last state of each loop | `tools/loop.py` |
-| The checks appear in no report | Measured: none of the messages to the assistant names them | Log of the three sets |
+| The checks appear in no report | Measured: none of the messages to the assistant names them | Logs of the three sets, the author’s records, not published |
 | Acceptance tests: eight for the class with the bug, eleven for the variant with the equivalent mutant | Counted in the test classes | `control/acceptance/nodoc`, `doc`, `reddoc`, `rednodoc`, and `equivalent` |
 | The eight tests of the fourth measurement are the acceptance tests | From the files: same tests, only the name of the class and its comment differ | `start/reddoc`, `control/acceptance` |
 | Third measurement: 17 mutants, 16 killable; nine rebuilds with 15 of 15, nine loops at 16 of 17 without a change in round 2 | Measured; that the one mutant is equivalent is derived and measured on the preliminary run with hand-written tests (16 of 17) | Set `a`, `equivalent`; runs 46872304276 and 46874391663 |
@@ -37,7 +37,7 @@ The assistant was Claude Code, started on 2026-12-02 without a terminal, without
 | Fifth measurement with description: 18 red tests in round 1, twelve and six in round 2, 14 of 15, no change in round 3 | Measured | Set `b`, `doc`; runs 46877786290 and 46879839226 |
 | Fifth measurement without description: 18 times 100 percent, bug pinned, all tests marked | Measured; the marking counted from the test sources | Set `b`, `nodoc`; run 46877786290 |
 | With the first prompt twelve of 18 pinned, with the second none | Measured | Sets `a` and `b`, `doc` |
-| 57 pinned, 24 fixed, 27 visible; in the 57, one acceptance test red each | Added up from the measurements of all three sets | Evaluation `evaluate.py` |
+| 57 pinned, 24 fixed, 27 visible; in the 57, one acceptance test red each | Added up from the measurements of all three sets | Evaluation with `evaluate.py` (branch `experiment/chapter-12`, `chapter-12/tools/evaluate.py`): [`evaluate-all.tsv`](../evidence/chapter-12/evaluate-all.tsv) |
 | Where there was a description, the discrepancy was in every first answer | Counted with a text search over the 54 first answers | `answers/a-doc-*`, `r-reddoc-*`, `b-doc-*`, each `round-1.md` |
 | The goal shaped the behavior | Interpretation from the comparison with Chapter 11, supported by the consideration of the second measurement; no experiment that changes only the goal | |
 | One loop wrote the target classes into the `pom.xml` without changing the number | Measured: the check with the original `pom.xml` gives the same 15 of 15 | `b-nodoc-f-haiku-2` |
