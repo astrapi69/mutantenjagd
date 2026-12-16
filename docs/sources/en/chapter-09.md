@@ -4,7 +4,7 @@ Sources and verification status of Chapter 9 of the book “Mutation Testing in 
 
 ## Sources and Verification Status
 
-Where the table names nothing else, the measured values come from the companion project `astrapi69/mutantenjagd`, branch `experiment/chapter-09`, tag `chapter-09-legacy-introduction`, run 46711195618, with PIT 1.30.2, Maven 3.9.15, and Java 21, all runs on one machine and restricted to the package `legacy` with `targetClasses`. Every value comes from a run.
+Where the table names nothing else, the measured values come from the companion project `astrapi69/mutantenjagd`, branch `experiment/chapter-09`, tag `chapter-09-legacy-introduction`, run 46711195618, with PIT 1.30.2, Maven 3.9.15, and Java 21, all runs on one machine and restricted to the package `legacy` with `targetClasses`. Every value comes from a single run.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
