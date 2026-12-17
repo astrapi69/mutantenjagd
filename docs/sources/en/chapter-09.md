@@ -17,7 +17,7 @@ Where the table names nothing else, the measured values come from the companion 
 | Threshold 80 is red in all three columns | Measured for the unchanged state; for “test class deleted” and “swap” derived from the measured scores 8 and 33 | Scenarios 01a, 03, and 04 |
 | After the swap PIT reports the same three lines | Measured | Scenarios 01 and 04 |
 | Output of the ratchet for the swap | Measured | Scenario 04 |
-| With mutation-ratchet 1.1.0, `mvn mutation-ratchet:update` writes the file to the path from `-DmutationRatchet.baseline` | Measured on 2026-12-11 in the companion project with a different path, not with `legacy-baseline.txt` | Companion project, branch `experiment/ratchet-plugin-deleted-test`, tag `chapter-08-ratchet-plugin-deleted-test`, run 48816978259 |
+| With mutation-ratchet 1.3.0, `mvn mutation-ratchet:update` writes the file to the path from `-DmutationRatchet.baseline` | Measured on 2026-12-17 in the companion project with a different path, not with `legacy-baseline.txt`; with 1.1.0 likewise on 2026-12-11 | Companion project, branch `experiment/ratchet-plugin-1.3.0-deleted-test`, tag `chapter-08-ratchet-plugin-1.3.0-deleted-test`, run 49975404793; with 1.1.0 tag `chapter-08-ratchet-plugin-deleted-test`, run 48816978259 |
 | In large projects the swap is the normal case | Assessment, not measured | |
 | Freezing: four lines, check green at 33 percent | Measured | Scenario 02 |
 | After bringing the tests up to date: 7 of 12, test strength 100, three new lines in the diff | Measured | Scenario 05 |
