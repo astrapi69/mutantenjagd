@@ -3,7 +3,9 @@ name: Book review measurements
 # Measurements the review of the book of 2026-12-17 asks for. Each job checks out the tag
 # the book names for the state and runs the call as the book prints it, so that a claim
 # that was only read from source code becomes a measured one. Nothing here changes the
-# repository. Lives only on a branch pushed for this run and deleted after it.
+# repository. Ran once as run 50001500103 on the commit of the tag
+# book-review-2026-12-17-measurements; started by hand since then, so that a later push to
+# the branch does not repeat it.
 #
 # m1: chapters 8 and 9 print "-DtargetClasses=${changed}" for the changed classes. What
 #     does PIT do when no production class changed and the value is empty?
@@ -16,9 +18,7 @@ name: Book review measurements
 # m5: the preface asks for Java 17 or higher. Does the project build with a JDK 17?
 
 on:
-  push:
-    branches:
-      - "experiment/book-review-2026-12-17"
+  workflow_dispatch:
 
 permissions:
   contents: read

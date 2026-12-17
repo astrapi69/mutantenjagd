@@ -1,0 +1,92 @@
+name: Book review, the guarded listing
+
+# The review of the book of 2026-12-17 found that the two lines chapters 8 and 9 print for
+# the changed classes make PIT mutate the whole project when no production class changed
+# (run 50001500103, job m1 of book-review-measurements.yml). The book prints them with a
+# guard from now on. This run executes the guarded lines as printed, in three scenarios of
+# chapter 9, so that the listing follows what ran. Nothing here changes the repository.
+#
+# m6: only a test changes (the guard must skip PIT), new code with a weak test (PIT runs
+#     on the new class alone and the threshold of 80 fails), new code with a good test
+#     (PIT runs on the new class alone and the threshold holds).
+
+on:
+  push:
+    branches:
+      - "experiment/book-review-2026-12-17"
+
+permissions:
+  contents: read
+
+jobs:
+  m6-guarded-listing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the state of chapter 9
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-09-legacy-introduction
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          grep -E "Generated [0-9]+ mutations" out/console-00-warm-up.log | sed "s/^/00-warm-up | /"
+          mvn -B -ntp --version
+
+      - name: The guarded lines in three scenarios
+        run: |
+          # no -e: a threshold is meant to fail here, and the exit code is the result
+          set +e -uo pipefail
+          : > out/results.txt
+
+          scenario() {
+            name="$1"
+            git reset -q
+            git checkout -q -- .
+            git clean -fdq src
+            rm -rf target
+            python3 -I .github/scripts/chapter-09-scenario.py "${name}" | sed "s/^/${name} | scenario | /" | tee -a out/results.txt
+            git add -N src
+            git status --short | sed "s/^/${name} | git status | /" | tee -a out/results.txt
+
+            # The lines as chapter 9 prints them, with HEAD as the base, as the run of the
+            # chapter had it, and with -B -ntp for a log without progress bars.
+            changed=$(python3 .github/scripts/changed-classes.py HEAD)
+            if [ -n "${changed}" ]; then
+                mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=${changed}" -DmutationThreshold=80 > "out/console-${name}.log" 2>&1
+            fi
+            code=$?
+
+            echo "${name} | changed classes: [${changed}]" | tee -a out/results.txt
+            echo "${name} | exit of the guarded lines: ${code}" | tee -a out/results.txt
+            if [ -f "out/console-${name}.log" ]; then
+              echo "${name} | maven ran: yes" | tee -a out/results.txt
+              grep -E "Defaulting target classes|Generated [0-9]+ mutations|Mutations with no coverage|Mutation score of|BUILD (SUCCESS|FAILURE)" "out/console-${name}.log" \
+                | sed "s/^/${name} | /" | tee -a out/results.txt
+            else
+              echo "${name} | maven ran: no" | tee -a out/results.txt
+            fi
+          }
+
+          scenario touched-class-cleaned-up
+          scenario new-code-weak-test
+          scenario new-code-good-test
+
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m6-guarded-listing
+          path: out
+          if-no-files-found: warn
