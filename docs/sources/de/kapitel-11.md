@@ -9,6 +9,7 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojek
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
 | Erste Messung: neun Sätze, Tests gelaufen und rot, Abdeckung, erkannte Mutanten | Gemessen, in drei Läufen mit gleichem Ergebnis | Teil 1; Läufe 46716966591, 46718553279 und 46719819375 |
+| Kein Modell sollte die Tests ausführen, und keines tat es | Belegt am Wortlaut des Auftrags, den alle 18 Agenten bekamen: „Du kannst die Tests nicht ausführen und sollst nichts bauen oder starten“. Beobachtet in den neun Schlussnachrichten der ersten Messung, nicht Teil des Laufs: Acht sagen, dass die Tests nicht ausgeführt wurden, eine nennt sie „ungetestet“ | `ai-tests/README.md`, `ai-tests-bug/README.md` und `ai-tests-nodoc/README.md` auf dem Branch `experiment/chapter-11`; [Schlussnachrichten der Agenten](../evidence/chapter-11-agents-final-sentences.md), Teil 1 |
 | Die drei roten Tests des mittleren Modells und ihre Ursache | Die roten Tests gemessen; die Ursache aus den Testdaten und dem Quellcode gelesen | Teil 1; `ai-tests/sonnet-*/PasswordPolicyTest.java` |
 | Meldung von PIT bei rotem Test | Gemessen | Teil 1, Log des Laufs 46716966591, die drei Sätze `sonnet-*` des mittleren Modells |
 | Nach dem Abschalten des roten Tests: 38, 42 und 42 von 42 | Gemessen, in zwei Läufen mit gleichem Ergebnis | Teil 2; Läufe 46718553279 und 46719819375 |
