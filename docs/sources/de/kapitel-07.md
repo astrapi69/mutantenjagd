@@ -14,6 +14,8 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Repository `a
 | Laufzeiten nach Zahl der Threads | Gemessen, drei Runden auf einer Maschine | Lauf 46268468845, Job `threads` |
 | Laufzeiten nach Operatoren, Zahl der Überlebenden | Gemessen, drei Runden auf einer Maschine | Lauf 46268468845, Job `mutators` |
 | Laufzeiten nach Umfang und mit voller Matrix | Gemessen, zwei Runden auf einer Maschine | Lauf 46268468845, Job `scope-and-matrix` |
+| Gegenprobe der Überschlagsrechnung aus Kapitel 3: aus dem Paket `list` (10 Quelldateien, 582 Mutanten, 42 Sekunden Analyse) hochgerechnet 1.630 Mutanten und 118 Sekunden, gezählt 1.347 und 93 | Hergeleitet aus gemessenen Werten | Lauf 46268468845, Job `scope-and-matrix`, erste Runde |
+| Die volle Matrix zeigt in der Prüfung von Kapitel 6, dass nur eine Datenzeile den Grenzwert-Mutanten tötet | Gemessen: ein tötender Test, sechs bestehen | Begleitprojekt, Lauf 46262358597, Job `h1-solution-matrix`, XML-Bericht |
 | Dieselbe Einstellung braucht auf drei Maschinen 82 bis 101 Sekunden | Gemessen | Lauf 46268468845, alle drei Jobs |
 | `withHistory` bricht ohne Plugin ab | Gemessen mit PIT 1.30.1, im Quellcode von 1.30.2 belegt | Lauf 46265924453, `ErroringHistoryFactory.java` |
 | Die inkrementelle Analyse ist seit 1.23.0 ein eigenes Plugin | Belegt | Versionshinweise im Repository von PIT, Eintrag zu 1.23.0 |

@@ -14,6 +14,8 @@ Where the table says nothing else, the measured values come from the repository 
 | Run times by number of threads | Measured, three rounds on one machine | Run 46268468845, job `threads` |
 | Run times by operators, number of survivors | Measured, three rounds on one machine | Run 46268468845, job `mutators` |
 | Run times by scope and with the full matrix | Measured, two rounds on one machine | Run 46268468845, job `scope-and-matrix` |
+| Cross-check of the estimate from Chapter 3: extrapolated from the package `list` (10 source files, 582 mutants, 42 seconds of analysis) 1,630 mutants and 118 seconds, counted 1,347 and 93 | Derived from measured values | Run 46268468845, job `scope-and-matrix`, first round |
+| In the check of Chapter 6, the full matrix shows that only one data row kills the boundary mutant | Measured: one killing test, six pass | Companion project, run 46262358597, job `h1-solution-matrix`, XML report |
 | The same setting takes 82 to 101 seconds on three machines | Measured | Run 46268468845, all three jobs |
 | `withHistory` aborts without the plugin | Measured with PIT 1.30.1, sourced in the source code of 1.30.2 | Run 46265924453, `ErroringHistoryFactory.java` |
 | Incremental analysis has been a plugin of its own since 1.23.0 | Sourced | Release notes in PIT's repository, entry for 1.23.0 |
