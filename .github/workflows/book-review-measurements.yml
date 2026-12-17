@@ -1,0 +1,281 @@
+name: Book review measurements
+
+# Measurements the review of the book of 2026-12-17 asks for. Each job checks out the tag
+# the book names for the state and runs the call as the book prints it, so that a claim
+# that was only read from source code becomes a measured one. Nothing here changes the
+# repository. Lives only on a branch pushed for this run and deleted after it.
+#
+# m1: chapters 8 and 9 print "-DtargetClasses=${changed}" for the changed classes. What
+#     does PIT do when no production class changed and the value is empty?
+# m2: chapter 4 compares no setting, DEFAULTS, STRONGER and DEFAULTS plus one operator:
+#     mutants, killed, and the number of active operators in the HTML report.
+# m3: chapter 2 says of AgeCheck with the tests for 30 and 10 that four mutants arise
+#     without the filter FRETEQUIV and that the fourth is killed.
+# m4: chapter 9 says every loss is noticed from now on. Does the ratchet script notice
+#     when two mutants with the same line exchange their state?
+# m5: the preface asks for Java 17 or higher. Does the project build with a JDK 17?
+
+on:
+  push:
+    branches:
+      - "experiment/book-review-2026-12-17"
+
+permissions:
+  contents: read
+
+jobs:
+  m1-empty-target-classes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the state of chapter 9
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-09-legacy-introduction
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and fetch the plugins first
+        run: |
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML > out/console-00-warm-up.log 2>&1
+          grep -E "Generated [0-9]+ mutations" out/console-00-warm-up.log | sed "s/^/00-warm-up | /"
+          mvn -B -ntp --version
+
+      - name: Only a test changes, then the two lines of the listing
+        run: |
+          # no -e: a threshold is meant to fail here, and the exit code is the result
+          set +e -uo pipefail
+          pit() {
+            name="$1"; shift
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" 2>&1 | tee "out/console-${name}.log"
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Defaulting target classes|Generated [0-9]+ mutations|Mutations with no coverage|Line Coverage|Mutation score of" "out/console-${name}.log" \
+              | sed "s/^/${name} | /" | tee -a out/results.txt
+            echo "${name} | lines with 'Defaulting target classes': $(grep -c "Defaulting target classes" "out/console-${name}.log")" | tee -a out/results.txt
+          }
+          : > out/results.txt
+
+          python3 -I .github/scripts/chapter-09-scenario.py touched-class-cleaned-up | sed "s/^/scenario | /" | tee -a out/results.txt
+          git add -N src
+          git status --short | sed "s/^/git status | /" | tee -a out/results.txt
+
+          # chapter 9, lines 188 and 189, with HEAD as the base, as the run of the chapter had it
+          changed=$(python3 -I .github/scripts/changed-classes.py HEAD)
+          echo "changed classes: [${changed}]" | tee -a out/results.txt
+          pit 01-chapter-09-listing "-DtargetClasses=${changed}" -DmutationThreshold=80
+
+          # chapter 8, lines 217 and 218: the same call without a threshold
+          pit 02-chapter-08-listing "-DtargetClasses=${changed}"
+
+          # controls: no targetClasses at all, and the legacy package alone
+          pit 03-control-no-target-classes
+          pit 04-control-legacy-package "-DtargetClasses=io.github.astrapi69.mutantenjagd.legacy.*"
+
+          # the first line of the listing as printed, with origin/main, in a checkout of one commit
+          python3 -I .github/scripts/changed-classes.py origin/main > out/origin-main.txt 2>&1
+          echo "05-origin-main | changed-classes.py origin/main | exit $?" | tee -a out/results.txt
+          sed "s/^/05-origin-main | /" out/origin-main.txt | tail -n 3 | tee -a out/results.txt
+
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m1-empty-target-classes
+          path: out
+          if-no-files-found: warn
+
+  m2-operator-settings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the first example
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-01-start
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: The four settings of chapter 4
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          : > out/results.txt
+          mvn -B -ntp --version
+          pit() {
+            name="$1"; shift
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=HTML,XML "$@" 2>&1 | tee "out/console-${name}.log"
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage" "out/console-${name}.log" | sed "s/^/${name} | /" | tee -a out/results.txt
+            mkdir -p "out/${name}"
+            cp -r target/pit-reports "out/${name}/"
+            page=$(grep -r -l "Active mutators" "out/${name}/pit-reports" | sort | head -n 1)
+            grep -o "<li class='mutator'>[A-Z_0-9]*</li>" "${page}" | sed -e "s/<[^>]*>//g" | sort > "out/active-${name}.txt"
+            echo "${name} | active mutators: $(wc -l < "out/active-${name}.txt")" | tee -a out/results.txt
+            sed "s/^/${name} | active | /" "out/active-${name}.txt" | tee -a out/results.txt
+          }
+          pit 01-no-setting
+          pit 02-defaults -Dmutators=DEFAULTS
+          pit 03-stronger -Dmutators=STRONGER
+          pit 04-defaults-plus-order-if -Dmutators=DEFAULTS,REMOVE_CONDITIONALS_ORDER_IF
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m2-operator-settings
+          path: out
+          if-no-files-found: warn
+
+  m3-age-check-without-filter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the state with the tests for 30 and 10
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-06-start
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: AgeCheck with and without the filter for equivalent returns
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          : > out/results.txt
+          mvn -B -ntp --version
+          grep -n -E "isAdult|@Test|@ParameterizedTest" src/test/java/io/github/astrapi69/mutantenjagd/AgeCheckTest.java | sed "s/^/AgeCheckTest | /" | tee -a out/results.txt
+          pit() {
+            name="$1"; shift
+            mvn -B -ntp clean test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" 2>&1 | tee "out/console-${name}.log"
+            echo "${name} | pit $* | exit $?" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations" "out/console-${name}.log" | sed "s/^/${name} | whole project | /" | tee -a out/results.txt
+            cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+            echo "${name} | mutants of AgeCheck: $(grep -c "<sourceFile>AgeCheck.java</sourceFile>" "out/mutations-${name}.xml")" | tee -a out/results.txt
+            # PIT writes one mutation per line; a mutant that no test killed has <killingTest/>
+            grep "<sourceFile>AgeCheck.java</sourceFile>" "out/mutations-${name}.xml" \
+              | sed -e "s#<killingTest/>#<killingTest></killingTest>#" \
+              | sed -E "s/.*status='([A-Z_]+)'.*<lineNumber>([0-9]+)<\/lineNumber><mutator>[A-Za-z.]*\.([A-Za-z_]+)<\/mutator>.*<killingTest>([^<]*)<\/killingTest><description>([^<]*)<\/description>.*/\1 | line \2 | \3 | \5 | killed by: \4/" \
+              | sed "s/^/${name} | AgeCheck | /" | tee -a out/results.txt
+          }
+          pit 01-with-filter
+          pit 02-without-filter -Dfeatures=-FRETEQUIV
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m3-age-check-without-filter
+          path: out
+          if-no-files-found: warn
+
+  m4-ratchet-equal-lines:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the state of chapter 9
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-09-legacy-introduction
+
+      - name: Two mutants with the same line exchange their state
+        run: |
+          # no -e: the exit code of each check is the result
+          set +e -uo pipefail
+          mkdir -p out
+          : > out/results.txt
+          # Two overloads of one method give two mutants that agree in class, method name,
+          # mutator and description; only the line number and the signature differ, and the
+          # line of the baseline file holds neither.
+          mutant() {
+            line="$1"; signature="$2"; status="$3"
+            if [ "${status}" = "KILLED" ]; then detected=true; else detected=false; fi
+            echo "<mutation detected='${detected}' status='${status}' numberOfTestsRun='1'><sourceFile>Fees.java</sourceFile><mutatedClass>example.Fees</mutatedClass><mutatedMethod>fee</mutatedMethod><methodDescription>${signature}</methodDescription><lineNumber>${line}</lineNumber><mutator>org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator</mutator><indexes><index>5</index></indexes><blocks><block>0</block></blocks><killingTest/><description>replaced int return with 0 for example/Fees::fee</description></mutation>"
+          }
+          report() {
+            file="$1"; first="$2"; second="$3"
+            {
+              echo "<?xml version='1.0' encoding='UTF-8'?>"
+              echo "<mutations partial='true'>"
+              mutant 6 "(I)I" "${first}"
+              mutant 10 "(II)I" "${second}"
+              echo "</mutations>"
+            } > "${file}"
+          }
+          report out/before.xml KILLED SURVIVED
+          report out/exchanged.xml SURVIVED KILLED
+          report out/both-lost.xml SURVIVED SURVIVED
+          ratchet() {
+            name="$1"; shift
+            python3 -I .github/scripts/mutation-ratchet.py "$@" > "out/ratchet-${name}.txt" 2>&1
+            echo "${name} | mutation-ratchet.py $* | exit $?" | tee -a out/results.txt
+            sed "s/^/${name} | /" "out/ratchet-${name}.txt" | tee -a out/results.txt
+          }
+          ratchet 01-freeze update out/before.xml out/baseline.txt
+          sed "s/^/01-freeze | baseline file | /" out/baseline.txt | tee -a out/results.txt
+          ratchet 02-check-unchanged check out/before.xml out/baseline.txt
+          ratchet 03-check-exchanged check out/exchanged.xml out/baseline.txt
+          ratchet 04-control-both-lost check out/both-lost.xml out/baseline.txt
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m4-ratchet-equal-lines
+          path: out
+          if-no-files-found: warn
+
+  m5-java-17:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the state the book's tables are tagged on
+        uses: actions/checkout@v7
+        with:
+          ref: book-sources-de-v1.1.0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build with a JDK 17
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          mvn -B -ntp --version | tee out/versions.txt
+          grep -n "maven.compiler.release" pom.xml | sed "s/^/pom.xml | /" | tee out/results.txt
+          mvn -B -ntp test 2>&1 | tee out/console-java-17.log
+          echo "java-17 | mvn test | exit $?" | tee -a out/results.txt
+          grep -E "release version|invalid target release|BUILD (SUCCESS|FAILURE)|Tests run:.*Fail" out/console-java-17.log | sed "s/^/java-17 | /" | tail -n 6 | tee -a out/results.txt
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m5-java-17
+          path: out
+          if-no-files-found: warn
