@@ -14,12 +14,13 @@ Where the table names nothing else, the measured values come from the companion 
 | The two killed mutants sit in `number < 1`, three survive | Measured, from the XML report | Scenario 06 |
 | Why they die: exception for the number 1 | Derived from the source code | Package `legacy` on the named commit |
 | Four tests that check the result: 22 tests green, 9 of 12, lines 11 of 11, test strength 75; all five mutants of `InvoiceNumber` killed, the empty text included | Measured, one run, on the state of the tag `chapter-10-score-as-target` | Companion project, branch `experiment/right-versions`, tag `chapters-03-11-right-versions`, run 49579382563, job `r03-invoice-number`, state 3 |
+| A test without an assertion is written in two minutes; tests that check take hardly more time | Assessment, not measured | |
 | The test strength fell from 57 to 50 percent, as the only number in PIT's summary that got worse | Measured: score, coverage, and count rise, the number without coverage falls from 5 to 0, the test strength falls; in the XML report the number of survivors rises from 3 to 6 | Scenarios 01 and 06 |
 | None of the four settings raised the number of detected mutants | Measured | Scenarios 01 to 05 |
 | All four ways change exclusions, target classes, or operators | Measured: the calls of the runs | Scenarios 02 to 05 |
 | Exclusion and smaller scope can't raise the count | Derived: they take mutants away; measured, it stayed the same with the exclusion | Scenario 02 |
 | With a fixed configuration the count rises only when tests detect more | Derived; that a sharpened test suffices for it is measured in Chapter 9 | Chapter 9 |
-| Same scope as a further condition for a comparison | Derived from Scenario 03; same exclusions taken from Chapter 9 | Scenario 03, Chapter 9 |
+| Same scope as a condition for a comparison: the chapter's measurement shows it | Derived from Scenario 03; for the operators it is measured in Chapter 2, for the exclusions in Chapter 9, both taken from there | Scenario 03, Chapter 2, Chapter 9 |
 | The number rises without any test having to get better | Expectation, supported by runs 01 to 05 | |
 | “27 to 100,” “73 points,” “42 percentage points,” “1,200 in half a year” | Calculated from the measured values and the numbers of the task | |
 | A change of operators or an exclusion is in the diff; the baseline file can't shrink without it showing in the diff | Follows from the file and the configuration being in the repository; not measured | Chapter 8 |
@@ -27,7 +28,7 @@ Where the table names nothing else, the measured values come from the companion 
 | The baseline file grows only when a pull request rewrites it; it is called `mutation-baseline.txt` in Chapter 8 and `legacy-baseline.txt` in Chapter 9 | Taken from Chapters 8 and 9 | |
 | Between two teams all conditions are rarely met; a team with a lot of generated code excludes more | Assessment | |
 | After a performance target each team chooses the settings that keep it on top | Expectation, not measured | |
-| Comparable with the same tool, same version, same operators | Taken from Chapter 2 | |
+| Comparable with the same tool, same version, same operators, same exclusions, and same scope | Taken from Chapter 2 | |
 | With `STRONGER` the same tests killed four instead of three mutants | Taken from Chapter 2 | |
 | Exclusions for generated code and pure data classes | Taken from Chapter 5 | |
 | “Has no tests” is no reason for an exclusion | Taken from Chapter 9 | |
