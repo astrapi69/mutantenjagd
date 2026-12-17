@@ -23,6 +23,7 @@ Fünf Aussagen sind belegt, zehn gemessen, eine ist hergeleitet, eine ist als Er
 | Ausgangszustand des Begleitprojekts: 15 Mutanten, 9 getötet, 22 von 22 Zeilen abgedeckt | Gemessen | Lauf 46259533926 |
 | Der Mutant auf `cost = cost + 3` erscheint unter Math | Gemessen | Lauf 46259533926 |
 | Die Reparaturen der schwachen Tests und die Variante mit `verify` töten die Überlebenden | Gemessen: 15 von 15 Mutanten getötet, 22 von 22 Zeilen abgedeckt | Lauf 46260979093 |
+| Mit nur einem getesteten Zweig stirbt die umgekehrte Bedingung trotzdem; von Remove Conditionals überlebt die Variante, die den ungetesteten Zweig abschaltet | Gemessen an `ShippingCalculator` mit dem einen Test `assertEquals(8, calculator.shippingCost(20))`: ohne Angabe „negated conditional“ getötet; mit `STRONGER` „replaced comparison check with false“ getötet, „replaced comparison check with true“ überlebt. Der Grenzwert-Mutant überlebt in beiden Läufen | Begleitprojekt, Branch `experiment/book-review-2026-12-17`: Lauf 50018516318, Job `m10-one-branch-exact-value`, Tag `book-review-2026-12-17-doubts`, auf dem Stand des Tags `chapter-06-start` |
 | Im Beispiel mit der abgelehnten negativen Menge überlebt ohne den Test für die Menge 0 der Mutant, der aus `< 0` ein `<= 0` macht | Hergeleitet, nicht gemessen; das Beispiel ist im Begleitprojekt nicht enthalten | |
 | Die vier Bedingungen, wann es genug ist | Erfahrungswert | Im Text als Erfahrungswert gekennzeichnet |
 

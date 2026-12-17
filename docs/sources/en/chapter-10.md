@@ -16,6 +16,7 @@ Where the table names nothing else, the measured values come from the companion 
 | Four tests that check the result: 22 tests green, 9 of 12, lines 11 of 11, test strength 75; all five mutants of `InvoiceNumber` killed, the empty text included | Measured, one run, on the state of the tag `chapter-10-score-as-target` | Companion project, branch `experiment/right-versions`, tag `chapters-03-11-right-versions`, run 49579382563, job `r03-invoice-number`, state 3 |
 | A test without an assertion is written in two minutes; tests that check take hardly more time | Assessment, not measured | |
 | The test strength fell from 57 to 50 percent, as the only number in PIT's summary that got worse | Measured: score, coverage, and count rise, the number without coverage falls from 5 to 0, the test strength falls; in the XML report the number of survivors rises from 3 to 6 | Scenarios 01 and 06 |
+| The test strength falls only as long as the new tests kill a smaller share of the newly reached mutants than the old tests do of theirs: here two of five against four of seven | Derived from the measured numbers: before, 4 of 7 mutants with coverage killed, after, 6 of 12 | Scenarios 01 and 06 |
 | None of the four settings raised the number of detected mutants | Measured | Scenarios 01 to 05 |
 | All four ways change exclusions, target classes, or operators | Measured: the calls of the runs | Scenarios 02 to 05 |
 | Exclusion and smaller scope can't raise the count | Derived: they take mutants away; measured, it stayed the same with the exclusion | Scenario 02 |
@@ -26,6 +27,7 @@ Where the table names nothing else, the measured values come from the companion 
 | A change of operators or an exclusion is in the diff; the baseline file can't shrink without it showing in the diff | Follows from the file and the configuration being in the repository; not measured | Chapter 8 |
 | When a metric becomes a target, the cheapest way to it is close at hand | Assessment, based on Goodhart's law; Chapter 1 sources its origin and wording | Chapter 1 |
 | The baseline file grows only when a pull request rewrites it; it is called `mutation-baseline.txt` in Chapter 8 and `legacy-baseline.txt` in Chapter 9 | Taken from Chapters 8 and 9 | |
+| What counts is the lines with mutants, not the comment lines that mutation-ratchet 1.3.0 writes before each class | Taken from Chapter 8, measured there | Chapter 8 |
 | Between two teams all conditions are rarely met; a team with a lot of generated code excludes more | Assessment | |
 | After a performance target each team chooses the settings that keep it on top | Expectation, not measured | |
 | Comparable with the same tool, same version, same operators, same exclusions, and same scope | Taken from Chapter 2 | |

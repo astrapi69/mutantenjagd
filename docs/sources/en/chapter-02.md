@@ -9,7 +9,7 @@ Nineteen statements in this chapter are sourced, four measured, one is derived, 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
 | A mutant dies only if the location is reached, the state differs, and the test checks the result | Sourced. Papadakis et al. (2019) name four conditions and separate propagation to the output from checking by the test; the chapter combines both in the third rule | Papadakis et al.: Mutation Testing Advances: An Analysis and Survey, Advances in Computers, 2019, Section 4 of the [preprint](https://mutationtesting.uni.lu/survey.pdf), [doi:10.1016/bs.adcom.2018.03.015](https://doi.org/10.1016/bs.adcom.2018.03.015) |
-| Against a mutant, PIT executes only the tests that cover the changed line | Sourced | [PIT: FAQ](https://pitest.org/faq) |
+| Against a mutant, PIT executes only the tests that cover the changed line | Sourced, as the FAQ says it. The source code of PIT 1.30.2 picks the tests by blocks of the bytecode, not by lines | [PIT: FAQ](https://pitest.org/faq); source code of PIT 1.30.2, [`DefaultTestPrioritiser.java`](https://github.com/hcoles/pitest/blob/1.30.2/pitest-entry/src/main/java/org/pitest/mutationtest/build/DefaultTestPrioritiser.java), lines 38 to 43 |
 | PIT's default operators: Conditionals Boundary, Increments, Invert Negatives, Math, Negate Conditionals, Void Method Calls, and the return mutators | Sourced | [PIT: Mutators](https://pitest.org/quickstart/mutators) |
 | Remove Conditionals isn't active by default in PIT | Sourced, text corrected | [PIT: Mutators](https://pitest.org/quickstart/mutators) |
 | The Increments operator applies only to local variables, the Math operator to integer and floating-point arithmetic | Sourced | [PIT: Mutators](https://pitest.org/quickstart/mutators) |

@@ -23,6 +23,7 @@ Five claims are sourced, ten measured, one is derived, one is marked as a rule o
 | Starting state of the companion project: 15 mutants, 9 killed, 22 of 22 lines covered | Measured | Run 46259533926 |
 | The mutant on `cost = cost + 3` appears under Math | Measured | Run 46259533926 |
 | The repairs of the weak tests and the variant with `verify` kill the survivors | Measured: 15 of 15 mutants killed, 22 of 22 lines covered | Run 46260979093 |
+| With only one branch tested, the negated condition still dies; of Remove Conditionals the variant that switches off the untested branch survives | Measured on `ShippingCalculator` with the one test `assertEquals(8, calculator.shippingCost(20))`: with no setting “negated conditional” killed; with `STRONGER` “replaced comparison check with false” killed, “replaced comparison check with true” survived. The boundary mutant survives in both runs | Companion project, branch `experiment/book-review-2026-12-17`: run 50018516318, job `m10-one-branch-exact-value`, tag `book-review-2026-12-17-doubts`, on the state of the tag `chapter-06-start` |
 | In the example that rejects negative quantities, the mutant that turns `< 0` into `<= 0` survives without the test for the quantity 0 | Derived, not measured; the example is not included in the companion project | |
 | The four conditions for when it is enough | Rule of thumb | Marked as a rule of thumb in the text |
 
