@@ -60,6 +60,8 @@ GitHub Actions runs.
 | `chapter-08-jenkins`                     | The Jenkins pipeline of chapter 8, executed                   |
 | `chapter-08-ratchet-baseline-file`       | The ratchet with a baseline file                              |
 | `chapter-08-ratchet-red`                 | A deleted test class makes the ratchet fail                   |
+| `chapter-08-ratchet-plugin-deleted-test` | The Maven plugin of mutation-ratchet 1.1.0 on a deleted test class |
+| `chapter-08-ratchet-plugin-1.3.0-deleted-test` | The Maven plugin of mutation-ratchet 1.3.0 on a deleted test class |
 | `ratchet-script-pipeline`                | `main` with the ratchet as a Python script                    |
 | `chapter-09-legacy-introduction`         | The introduction into legacy code                             |
 | `chapter-10-score-as-target`             | The score as a target                                         |
@@ -67,10 +69,15 @@ GitHub Actions runs.
 | `chapter-12-feedback-loop`               | An AI assistant in a feedback loop                            |
 | `chapter-13-expectations`                | The exercise of chapter 12 as set x, design and expectation   |
 | `bonus-chapter-counter-check`            | The exercise of chapter 12 done once, for the bonus chapter   |
+| `chapters-03-11-right-versions`          | The right versions of chapters 3 and 8 to 11, measured        |
+| `book-review-2026-12-17-measurements`    | Measurements for the review of the book of 2026-12-17         |
+| `book-review-2026-12-17-guarded-listing` | The guarded listing of chapters 8 and 9, measured             |
 
 `git checkout chapter-06-start` takes you to the start state, where you can
 solve the exercises "Mutant des Kapitels" yourself. The tag `kapitel-06-start`
-is an older tag of the start state, with German comments.
+is an older tag of the start state, with German comments. The exercise of
+chapter 4 starts earlier, from the state of the book's first run:
+`git checkout chapter-01-start`.
 
 ## Measured results
 
@@ -108,10 +115,15 @@ Chapter 8 of the book uses small scripts under `.github/scripts/`:
   does not hold yet. `mutation-ratchet.py update <mutations.xml> <baseline file>`
   rewrites the file from a report.
 - `changed-classes.py <base ref>` prints the classes that differ from a base
-  commit as a value for `targetClasses`, so that PIT mutates only those:
+  commit as a value for `targetClasses`, so that PIT mutates only those. When
+  no production class differs it prints nothing, and with an empty
+  `targetClasses` PIT 1.30.2 mutates the whole project (run 50001500103, job
+  `m1-empty-target-classes`), so the call is skipped then (run 50009202438):
 
       changed=$(python3 .github/scripts/changed-classes.py origin/main)
-      mvn test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=${changed}"
+      if [ -n "${changed}" ]; then
+          mvn test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=${changed}"
+      fi
 
 - `compare-mutations.py <first mutations.xml> <second mutations.xml>` fails
   when two reports do not hold the same mutants with the same status.

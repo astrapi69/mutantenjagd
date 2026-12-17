@@ -14,20 +14,23 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojek
 | Die zwei getöteten Mutanten sitzen in `number < 1`, drei überleben | Gemessen, aus dem XML-Bericht | Szenario 06 |
 | Warum sie sterben: Ausnahme für die Nummer 1 | Hergeleitet aus dem Quellcode | Paket `legacy` auf dem genannten Commit |
 | Vier Tests, die das Ergebnis prüfen: 22 Tests grün, 9 von 12, Zeilen 11 von 11, Teststärke 75; alle fünf Mutanten von `InvoiceNumber` getötet, auch der leere Text | Gemessen, ein Lauf, auf dem Stand des Tags `chapter-10-score-as-target` | Begleitprojekt, Branch `experiment/right-versions`, Tag `chapters-03-11-right-versions`, Lauf 49579382563, Job `r03-invoice-number`, Zustand 3 |
+| Ein Test ohne Assertion ist in zwei Minuten geschrieben; Tests, die prüfen, kosten kaum mehr Zeit | Einschätzung, nicht gemessen | |
 | Die Teststärke fiel von 57 auf 50 Prozent, als einzige Zahl in der Zusammenfassung von PIT, die sich verschlechterte | Gemessen: Score, Abdeckung und Anzahl steigen, die Zahl ohne Abdeckung fällt von 5 auf 0, die Teststärke fällt; im XML-Bericht steigt die Zahl der Überlebenden von 3 auf 6 | Szenarien 01 und 06 |
+| Die Teststärke fällt nur, solange die neuen Tests von den neu erreichten Mutanten einen kleineren Anteil töten als die alten von den ihren: hier zwei von fünf gegen vier von sieben | Hergeleitet aus den gemessenen Zahlen: vorher 4 von 7 Mutanten mit Abdeckung getötet, danach 6 von 12 | Szenarien 01 und 06 |
 | Keine der vier Einstellungen erhöhte die Zahl der erkannten Mutanten | Gemessen | Szenarien 01 bis 05 |
 | Alle vier Wege ändern Ausschlüsse, Zielklassen oder Operatoren | Gemessen: die Aufrufe der Läufe | Szenarien 02 bis 05 |
 | Ausschluss und kleinerer Umfang können die Anzahl nicht erhöhen | Hergeleitet: Sie nehmen Mutanten weg; gemessen blieb sie beim Ausschluss gleich | Szenario 02 |
 | Bei fester Konfiguration steigt die Anzahl nur, wenn Tests mehr erkennen | Hergeleitet; dass dafür ein geschärfter Test genügt, ist in Kapitel 9 gemessen | Kapitel 9 |
-| Gleicher Umfang als weitere Bedingung für einen Vergleich | Hergeleitet aus Szenario 03; gleiche Ausschlüsse aus Kapitel 9 übernommen | Szenario 03, Kapitel 9 |
+| Gleicher Umfang als Bedingung für einen Vergleich: Die Messung des Kapitels zeigt es | Hergeleitet aus Szenario 03; für die Operatoren ist es in Kapitel 2 gemessen, für die Ausschlüsse in Kapitel 9, beides von dort übernommen | Szenario 03, Kapitel 2, Kapitel 9 |
 | Die Zahl steigt, ohne dass ein Test besser werden muss | Erwartung, gestützt auf die Läufe 01 bis 05 | |
 | „27 bis 100“, „73 Punkte“, „42 Prozentpunkte“, „1.200 in einem halben Jahr“ | Gerechnet aus den gemessenen Werten und den Zahlen der Aufgabe | |
 | Ein Wechsel der Operatoren oder ein Ausschluss steht im Diff; die Vergleichsdatei kann nicht schrumpfen, ohne dass es im Diff steht | Folgt daraus, dass Datei und Konfiguration im Repository liegen; nicht gemessen | Kapitel 8 |
 | Wird eine Kennzahl zum Ziel, liegt der billigste Weg zu ihr nahe | Einschätzung, angelehnt an Goodharts Gesetz; Kapitel 1 belegt dessen Herkunft und Wortlaut | Kapitel 1 |
 | Die Vergleichsdatei wächst nur, wenn ein Pull Request sie neu schreibt; sie heißt in Kapitel 8 `mutation-baseline.txt`, in Kapitel 9 `legacy-baseline.txt` | Aus Kapitel 8 und 9 übernommen | |
+| Gezählt werden die Zeilen mit Mutanten, nicht die Kommentarzeilen, die mutation-ratchet 1.3.0 vor jede Klasse schreibt | Aus Kapitel 8 übernommen, dort gemessen | Kapitel 8 |
 | Zwischen zwei Teams sind selten alle Bedingungen erfüllt; ein Team mit viel generiertem Code schließt mehr aus | Einschätzung | |
 | Nach einer Zielvereinbarung wählt jedes Team die Einstellungen, die es oben stehen lassen | Erwartung, nicht gemessen | |
-| Vergleichbar bei gleichem Werkzeug, gleicher Version, gleichen Operatoren | Aus Kapitel 2 übernommen | |
+| Vergleichbar bei gleichem Werkzeug, gleicher Version, gleichen Operatoren, gleichen Ausschlüssen und gleichem Umfang | Aus Kapitel 2 übernommen | |
 | Mit `STRONGER` töteten dieselben Tests vier statt drei Mutanten | Aus Kapitel 2 übernommen | |
 | Ausschlüsse für generierten Code und reine Datenklassen | Aus Kapitel 5 übernommen | |
 | „Hat keine Tests“ ist kein Grund für einen Ausschluss | Aus Kapitel 9 übernommen | |

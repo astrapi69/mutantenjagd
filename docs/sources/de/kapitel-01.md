@@ -4,7 +4,7 @@ Quellen und Prüfstatus zu Kapitel 1 des Buchs „Mutation Testing in der Praxis
 
 ## Quellen und Prüfstatus
 
-Zwölf Aussagen dieses Kapitels sind belegt, fünf gemessen, eine teils gemessen und teils hergeleitet, eine hergeleitet. Eine ist aus Kapitel 11 übernommen, eine bewusst erfunden.
+Dreizehn Aussagen dieses Kapitels sind belegt, fünf gemessen, eine teils gemessen und teils hergeleitet, eine hergeleitet. Eine ist aus Kapitel 11 übernommen, eine bewusst erfunden.
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Zwölf Aussagen dieses Kapitels sind belegt, fünf gemessen, eine teils gemessen
 | JUnit wandelt Zeichenketten in parametrisierten Tests automatisch in `BigDecimal` um | Belegt | [JUnit 6.1.0: Parameterized Tests](https://docs.junit.org/6.1.0/writing-tests/parameterized-classes-and-tests.html) |
 | KI-generierte Tests bleiben oft grün, ohne wirklich zu prüfen | Belegt als Beobachtung, nicht mit Zahlen; in Kapitel 11 nachgemessen und für die gemessenen Fälle nicht bestätigt | [Thoughtworks Technology Radar](https://www.thoughtworks.com/de-de/radar/techniques/mutation-testing) |
 | Die Tests der in Kapitel 11 gemessenen Modelle verglichen genau; ohne Beschreibung schrieben sie die Fehler des Codes fest und töteten dabei alle Mutanten | Aus Kapitel 11 übernommen, dort gemessen | Kapitel 11, erste und dritte Messung |
+| Die Ausschlussliste des Coverage-Werkzeugs gilt für PIT nicht; PIT hat eine eigene, und was dort steht, wird nicht mutiert | Belegt: Im Quellcode von PIT 1.30.2 nennt außerhalb der Tests keine Zeile JaCoCo zusammen mit einem Ausschluss. Dass der eigene Ausschluss von PIT Mutanten aus dem Lauf nimmt, ist in Kapitel 9 gemessen | Quellcode von PIT 1.30.2 (Suche nach „jacoco“ und „exclud“ in den 615 Dateien außerhalb der Tests: 0 Zeilen); [PIT: Maven Quick Start](https://pitest.org/quickstart/maven), Parameter `excludedClasses`; Kapitel 9, Szenario 08 |
 | Die beiden Ausgangstests sind grün. Mit PIT 1.30.2: 100 Prozent Zeilenabdeckung (6 von 6 Zeilen) bei 75 Prozent getöteten Mutanten (3 von 4), der Grenzwert-Mutant überlebt | Gemessen mit Java 21 und JUnit 6.1.3 | Lauf 46920016722 vom 02.12.2026, Job `o01-first-run`, Tag `chapter-01-start` des Begleitprojekts |
 | 100 Prozent Zweigabdeckung mit den beiden Ausgangstests | Gemessen mit JaCoCo 0.8.16: 2 von 2 Zweigen, 6 von 6 Zeilen | Lauf 46920016722, Job `o02-branch-coverage`, Tag `chapter-01-start` |
 | Der parametrisierte Test wird gegen den Code vom Freitag rot und nach der Korrektur grün | Gemessen: Gegen `>` schlägt einer der vier Aufrufe fehl, der für 100. Nach der Korrektur sind alle grün, und 4 von 4 Mutanten sterben | Lauf 46920016722, Jobs `o03-boundary-test-on-faulty-code` (Tag `chapter-01-boundary-test`) und `o04-boundary-test-on-corrected-code` (Tag `chapter-01-corrected`) |

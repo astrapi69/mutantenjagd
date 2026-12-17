@@ -4,7 +4,7 @@ Sources and verification status of Chapter 1 of the book “Mutation Testing in 
 
 ## Sources and Verification Status
 
-Twelve statements in this chapter are sourced, five measured, one partly measured and partly derived, one derived. One is taken from Chapter 11, one invented on purpose.
+Thirteen statements in this chapter are sourced, five measured, one partly measured and partly derived, one derived. One is taken from Chapter 11, one invented on purpose.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Twelve statements in this chapter are sourced, five measured, one partly measure
 | JUnit automatically converts strings in parameterized tests to `BigDecimal` | Sourced | [JUnit 6.1.0: Parameterized Tests](https://docs.junit.org/6.1.0/writing-tests/parameterized-classes-and-tests.html) |
 | AI-generated tests often stay green without really checking | Sourced as an observation, not with numbers; re-measured in Chapter 11 and not confirmed for the measured cases | [Thoughtworks Technology Radar](https://www.thoughtworks.com/de-de/radar/techniques/mutation-testing) |
 | The tests of the models measured in Chapter 11 compared exactly; without a description, they pinned the code's errors and killed all mutants in the process | Taken from Chapter 11, measured there | Chapter 11, first and third measurement |
+| The exclusion list of the coverage tool does not apply to PIT; PIT has its own, and what is on it is not mutated | Sourced: in the source code of PIT 1.30.2, no line outside the tests names JaCoCo together with an exclusion. That the exclusion of PIT itself takes mutants out of the run is measured in Chapter 9 | Source code of PIT 1.30.2 (search for “jacoco” and “exclud” in the 615 files outside the tests: 0 lines); [PIT: Maven Quick Start](https://pitest.org/quickstart/maven), parameter `excludedClasses`; Chapter 9, scenario 08 |
 | The two initial tests are green. With PIT 1.30.2: 100 percent line coverage (6 of 6 lines) at 75 percent killed mutants (3 of 4), the boundary mutant survives | Measured with Java 21 and JUnit 6.1.3 | Run 46920016722 of 2026-12-02, job `o01-first-run`, tag `chapter-01-start` of the companion project |
 | 100 percent branch coverage with the two initial tests | Measured with JaCoCo 0.8.16: 2 of 2 branches, 6 of 6 lines | Run 46920016722, job `o02-branch-coverage`, tag `chapter-01-start` |
 | The parameterized test turns red against Friday's code and green after the fix | Measured: Against `>`, one of the four calls fails, the one for 100. After the fix, all are green, and 4 of 4 mutants die | Run 46920016722, jobs `o03-boundary-test-on-faulty-code` (tag `chapter-01-boundary-test`) and `o04-boundary-test-on-corrected-code` (tag `chapter-01-corrected`) |
