@@ -4,7 +4,7 @@ Quellen und Prüfstatus zu Kapitel 6 des Buchs „Mutation Testing in der Praxis
 
 ## Quellen und Prüfstatus
 
-Alle fünfzehn Aussagen sind belegt oder gemessen.
+Fünf Aussagen sind belegt, zehn gemessen, eine ist hergeleitet, eine ist als Erfahrungswert gekennzeichnet.
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
@@ -23,5 +23,7 @@ Alle fünfzehn Aussagen sind belegt oder gemessen.
 | Ausgangszustand des Begleitprojekts: 15 Mutanten, 9 getötet, 22 von 22 Zeilen abgedeckt | Gemessen | Lauf 46259533926 |
 | Der Mutant auf `cost = cost + 3` erscheint unter Math | Gemessen | Lauf 46259533926 |
 | Die Reparaturen der schwachen Tests und die Variante mit `verify` töten die Überlebenden | Gemessen: 15 von 15 Mutanten getötet, 22 von 22 Zeilen abgedeckt | Lauf 46260979093 |
+| Im Beispiel mit der abgelehnten negativen Menge überlebt ohne den Test für die Menge 0 der Mutant, der aus `< 0` ein `<= 0` macht | Hergeleitet, nicht gemessen; das Beispiel ist im Begleitprojekt nicht enthalten | |
+| Die vier Bedingungen, wann es genug ist | Erfahrungswert | Im Text als Erfahrungswert gekennzeichnet |
 
 Lauf 46259533926 ist der GitHub-Actions-Lauf vom 29.11.2026 auf dem Tag `kapitel-06-start` des Begleitprojekts (der Tag `chapter-06-start` hält dieselben Klassen und Tests, nur die Kommentare der Tests auf Englisch), Lauf 46260979093 der ebenfalls vom 29.11.2026 auf dem Tag `chapter-06-strengthened` mit den verstärkten Tests. Beide liefen mit PIT 1.30.2, Java 21.0.13 und Maven 3.9.15, ohne Angabe von `mutators`.

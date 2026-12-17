@@ -4,7 +4,7 @@ Sources and verification status of Chapter 6 of the book “Mutation Testing in 
 
 ## Sources and Verification Status
 
-All fifteen claims are sourced or measured.
+Five claims are sourced, ten measured, one is derived, one is marked as a rule of thumb.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
@@ -23,5 +23,7 @@ All fifteen claims are sourced or measured.
 | Starting state of the companion project: 15 mutants, 9 killed, 22 of 22 lines covered | Measured | Run 46259533926 |
 | The mutant on `cost = cost + 3` appears under Math | Measured | Run 46259533926 |
 | The repairs of the weak tests and the variant with `verify` kill the survivors | Measured: 15 of 15 mutants killed, 22 of 22 lines covered | Run 46260979093 |
+| In the example that rejects negative quantities, the mutant that turns `< 0` into `<= 0` survives without the test for the quantity 0 | Derived, not measured; the example is not included in the companion project | |
+| The four conditions for when it is enough | Rule of thumb | Marked as a rule of thumb in the text |
 
 Run 46259533926 is the GitHub Actions run of 2026-11-29 on the tag `kapitel-06-start` of the companion project (the tag `chapter-06-start` holds the same classes and tests, only with the comments of the tests in English), run 46260979093 the one, also of 2026-11-29, on the tag `chapter-06-strengthened` with the strengthened tests. Both ran with PIT 1.30.2, Java 21.0.13, and Maven 3.9.15, without any `mutators` specified.
