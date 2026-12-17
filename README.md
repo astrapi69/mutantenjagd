@@ -1,10 +1,10 @@
 # mutantenjagd
 
-Companion project of the book "Mutation Testing in der Praxis". The name is
-German for "mutant hunt".
+Companion project of the book "Mutation Testing in Practice". The name means
+"mutant hunt".
 
-The full tables of sources and verification status of every chapter, for the
-German and the English edition, are in [docs/sources](docs/sources/README.md).
+The full tables of sources and verification status of every chapter, for both
+editions of the book, are in [docs/sources](docs/sources/README.md).
 
 ## Requirements
 
@@ -74,7 +74,7 @@ GitHub Actions runs.
 | `book-review-2026-12-17-guarded-listing` | The guarded listing of chapters 8 and 9, measured             |
 
 `git checkout chapter-06-start` takes you to the start state, where you can
-solve the exercises "Mutant des Kapitels" yourself. The tag `kapitel-06-start`
+solve the exercises "Mutant of the Chapter" yourself. The tag `kapitel-06-start`
 is an older tag of the start state, with German comments. The exercise of
 chapter 4 starts earlier, from the state of the book's first run:
 `git checkout chapter-01-start`.
