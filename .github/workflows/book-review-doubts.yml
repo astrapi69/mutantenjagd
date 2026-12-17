@@ -1,0 +1,279 @@
+name: Book review, four doubts
+
+# The review of the book of 2026-12-17 left doubts that no run had decided. Four of them
+# need a run of their own. Each job below sets up the case the doubt describes and prints
+# what PIT reports. Nothing here changes the repository.
+#
+# m7: chapter 1 asks which test kills the mutant that replaces the condition by true. With
+#     the full matrix PIT names every test that kills it, on the corrected code with the
+#     boundary test.
+# m8: chapter 1 lists a test that recalculates the expected value among the tests that let
+#     mutants survive. The test of that listing runs alone against the first example, with
+#     the default operators and with the operator for BigDecimal, which mutates the formula.
+# m9: chapter 4 says a double click on the goal in the IDE starts the run. The goal runs
+#     alone on a clean checkout, without test-compile, and then with it.
+# m10: chapter 6 says the mutants of the operators for conditions survive when one of the
+#     two branches is not tested. One test with an exact value on one branch runs against
+#     ShippingCalculator, with no setting and with STRONGER.
+
+on:
+  push:
+    branches:
+      - "experiment/book-review-2026-12-17"
+
+permissions:
+  contents: read
+
+jobs:
+  m7-true-mutant-full-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the corrected code with the boundary test
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-01-corrected
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: PIT with STRONGER and the full matrix
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -Dmutators=STRONGER -DfullMutationMatrix=true -DoutputFormats=XML > out/console.log 2>&1
+          echo "exit ${?}" | tee out/results.txt
+          grep -E "Tests run:.*Fail|Generated [0-9]+ mutations|BUILD (SUCCESS|FAILURE)" out/console.log | tee -a out/results.txt
+          cp target/pit-reports/mutations.xml out/mutations.xml
+          python3 -I - out/mutations.xml <<'EOF' | tee -a out/results.txt
+          import sys
+          import xml.etree.ElementTree as ET
+          for m in ET.parse(sys.argv[1]).getroot():
+              def text(tag):
+                  node = m.find(tag)
+                  return (node.text or "") if node is not None else ""
+              print("mutant | line %s | %s | %s | %s" % (
+                  text("lineNumber"), text("mutator").rsplit(".", 1)[-1], text("description"), m.get("status")))
+              for name in filter(None, text("killingTests").split("|")):
+                  print("    killing    | " + name)
+              for name in filter(None, text("succeedingTests").split("|")):
+                  print("    succeeding | " + name)
+          EOF
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m7-true-mutant-full-matrix
+          path: out
+          if-no-files-found: warn
+
+  m8-recalculating-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the first example
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-01-start
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: The test of the listing, alone
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          cat > src/test/java/io/github/astrapi69/mutantenjagd/DiscountCalculatorTest.java <<'EOF'
+          package io.github.astrapi69.mutantenjagd;
+
+          import static org.junit.jupiter.api.Assertions.assertEquals;
+
+          import java.math.BigDecimal;
+
+          import org.junit.jupiter.api.Test;
+
+          class DiscountCalculatorTest {
+
+              private final DiscountCalculator calculator = new DiscountCalculator();
+
+              @Test
+              void calculatesDiscount() {
+                  BigDecimal orderValue = new BigDecimal("200");
+                  BigDecimal expected = orderValue.multiply(new BigDecimal("0.10"));
+                  assertEquals(expected, calculator.discountFor(orderValue));
+              }
+          }
+          EOF
+          : > out/results.txt
+          report() {
+            python3 -I - "$1" "$2" <<'EOF' | tee -a out/results.txt
+          import sys
+          import xml.etree.ElementTree as ET
+          for m in ET.parse(sys.argv[1]).getroot():
+              def text(tag):
+                  node = m.find(tag)
+                  return (node.text or "") if node is not None else ""
+              print("%s | mutant | line %s | %s | %s | %s | tests run %s" % (
+                  sys.argv[2], text("lineNumber"), text("mutator").rsplit(".", 1)[-1], text("description"),
+                  m.get("status"), m.get("numberOfTestsRun")))
+          EOF
+          }
+          run() {
+            name="$1"
+            shift
+            rm -rf target
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML "$@" > "out/console-${name}.log" 2>&1
+            echo "${name} | exit ${?}" | tee -a out/results.txt
+            grep -E "Tests run:.*Fail|Generated [0-9]+ mutations|Mutations with no coverage|BUILD (SUCCESS|FAILURE)" "out/console-${name}.log" | sed "s/^/${name} | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              report "out/mutations-${name}.xml" "${name}"
+            fi
+          }
+          run 01-default-operators
+          run 02-with-big-decimal-operator -Dmutators=DEFAULTS,EXPERIMENTAL_BIG_DECIMAL
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m8-recalculating-test
+          path: out
+          if-no-files-found: warn
+
+  m9-goal-without-test-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the first example
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-01-start
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: The goal alone on a clean checkout, then with test-compile
+        run: |
+          # no -e: the first call is expected to fail, and its exit code is the result
+          set +e -uo pipefail
+          mkdir -p out
+          : > out/results.txt
+          test -d target && echo "target exists before the first call" | tee -a out/results.txt
+          test -d target || echo "no target folder before the first call" | tee -a out/results.txt
+
+          mvn -B -ntp org.pitest:pitest-maven:mutationCoverage > out/console-01-goal-alone.log 2>&1
+          echo "01-goal-alone | exit ${?}" | tee -a out/results.txt
+          grep -E "Generated [0-9]+ mutations|No mutations found|BUILD (SUCCESS|FAILURE)|\[ERROR\] Failed to execute goal|Caused by|classpath" out/console-01-goal-alone.log \
+            | cut -c1-400 | sed "s/^/01-goal-alone | /" | tee -a out/results.txt
+
+          rm -rf target
+          mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage > out/console-02-with-test-compile.log 2>&1
+          echo "02-with-test-compile | exit ${?}" | tee -a out/results.txt
+          grep -E "Generated [0-9]+ mutations|BUILD (SUCCESS|FAILURE)" out/console-02-with-test-compile.log \
+            | sed "s/^/02-with-test-compile | /" | tee -a out/results.txt
+
+          mvn -B -ntp org.pitest:pitest-maven:mutationCoverage > out/console-03-goal-alone-after-a-build.log 2>&1
+          echo "03-goal-alone-after-a-build | exit ${?}" | tee -a out/results.txt
+          grep -E "Generated [0-9]+ mutations|BUILD (SUCCESS|FAILURE)" out/console-03-goal-alone-after-a-build.log \
+            | sed "s/^/03-goal-alone-after-a-build | /" | tee -a out/results.txt
+
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m9-goal-without-test-compile
+          path: out
+          if-no-files-found: warn
+
+  m10-one-branch-exact-value:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the start state of chapter 6
+        uses: actions/checkout@v7
+        with:
+          ref: chapter-06-start
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: One test, one branch, an exact value
+        run: |
+          set +e -uo pipefail
+          mkdir -p out
+          cat > src/test/java/io/github/astrapi69/mutantenjagd/ShippingCalculatorTest.java <<'EOF'
+          package io.github.astrapi69.mutantenjagd;
+
+          import static org.junit.jupiter.api.Assertions.assertEquals;
+
+          import org.junit.jupiter.api.Test;
+
+          class ShippingCalculatorTest {
+
+              private final ShippingCalculator calculator = new ShippingCalculator();
+
+              @Test
+              void heavyParcelsCostEight() {
+                  assertEquals(8, calculator.shippingCost(20));
+              }
+          }
+          EOF
+          : > out/results.txt
+          report() {
+            python3 -I - "$1" "$2" <<'EOF' | tee -a out/results.txt
+          import sys
+          import xml.etree.ElementTree as ET
+          for m in ET.parse(sys.argv[1]).getroot():
+              def text(tag):
+                  node = m.find(tag)
+                  return (node.text or "") if node is not None else ""
+              print("%s | mutant | line %s | %s | %s | %s | tests run %s" % (
+                  sys.argv[2], text("lineNumber"), text("mutator").rsplit(".", 1)[-1], text("description"),
+                  m.get("status"), m.get("numberOfTestsRun")))
+          EOF
+          }
+          run() {
+            name="$1"
+            shift
+            rm -rf target
+            mvn -B -ntp test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML \
+              "-DtargetClasses=io.github.astrapi69.mutantenjagd.ShippingCalculator" \
+              "-DtargetTests=io.github.astrapi69.mutantenjagd.ShippingCalculatorTest" "$@" > "out/console-${name}.log" 2>&1
+            echo "${name} | exit ${?}" | tee -a out/results.txt
+            grep -E "Generated [0-9]+ mutations|Mutations with no coverage|BUILD (SUCCESS|FAILURE)" "out/console-${name}.log" | sed "s/^/${name} | /" | tee -a out/results.txt
+            if [ -f target/pit-reports/mutations.xml ]; then
+              cp target/pit-reports/mutations.xml "out/mutations-${name}.xml"
+              report "out/mutations-${name}.xml" "${name}"
+            fi
+          }
+          run 01-no-setting
+          run 02-stronger -Dmutators=STRONGER
+          echo "===== results"
+          cat out/results.txt
+
+      - name: Upload the outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: m10-one-branch-exact-value
+          path: out
+          if-no-files-found: warn
