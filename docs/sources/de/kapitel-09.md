@@ -17,7 +17,7 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojek
 | Die Schwelle 80 ist in allen drei Spalten rot | Gemessen für den unveränderten Stand; für „Testklasse gelöscht“ und „Tausch“ hergeleitet aus den gemessenen Scores 8 und 33 | Szenarien 01a, 03 und 04 |
 | Nach dem Tausch meldet PIT dieselben drei Zeilen | Gemessen | Szenarien 01 und 04 |
 | Ausgabe der Sperrklinke für den Tausch | Gemessen | Szenario 04 |
-| Mit mutation-ratchet 1.1.0 schreibt `mvn mutation-ratchet:update` die Datei an den Pfad aus `-DmutationRatchet.baseline` | Gemessen am 11.12.2026 im Begleitprojekt mit einem anderen Pfad, nicht mit `legacy-baseline.txt` | Begleitprojekt, Branch `experiment/ratchet-plugin-deleted-test`, Tag `chapter-08-ratchet-plugin-deleted-test`, Lauf 48816978259 |
+| Mit mutation-ratchet 1.3.0 schreibt `mvn mutation-ratchet:update` die Datei an den Pfad aus `-DmutationRatchet.baseline` | Gemessen am 17.12.2026 im Begleitprojekt mit einem anderen Pfad, nicht mit `legacy-baseline.txt`; mit 1.1.0 ebenso am 11.12.2026 | Begleitprojekt, Branch `experiment/ratchet-plugin-1.3.0-deleted-test`, Tag `chapter-08-ratchet-plugin-1.3.0-deleted-test`, Lauf 49975404793; mit 1.1.0 Tag `chapter-08-ratchet-plugin-deleted-test`, Lauf 48816978259 |
 | In großen Projekten ist der Tausch der Normalfall | Einschätzung, nicht gemessen | |
 | Einfrieren: vier Zeilen, Prüfung grün bei 33 Prozent | Gemessen | Szenario 02 |
 | Nach dem Nachziehen der Tests: 7 von 12, Teststärke 100, drei neue Zeilen im Diff | Gemessen | Szenario 05 |
