@@ -6,6 +6,8 @@ Sources and verification status of Chapter 4 of the book “Mutation Testing in 
 
 Nine statements are sourced, eleven measured, one output is quoted verbatim.
 
+The measured times in this table come from run 50038574431 of 2026-12-17 in the companion project, branch `experiment/machine-pinned-times`, tag `machine-pinned-times`: each call three times after a warm-up run, all on one GitHub Actions machine. The file `machine.txt` in the run's artifact records it: AMD EPYC 9V74 80-Core, 2 cores with 2 threads each, 4 reported processors, 16,366,632 kB of memory, Ubuntu 26.04.1, Java 21.0.13.1 (Temurin), Maven 3.9.15.
+
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
 | Plugin coordinates, command, and report location | Sourced: coordinates of `pitest-maven` and command. Measured: report location `target/pit-reports` and the coordinates of the additional plugin | [PIT: Maven Quick Start](https://pitest.org/quickstart/maven), which gives the report in a folder with a time stamp and does not name the additional plugin; run 46920016722, job `o01-first-run`, tag `chapter-01-start` |
@@ -24,8 +26,8 @@ Nine statements are sourced, eleven measured, one output is quoted verbatim.
 | In the `pitest` block of the Gradle plugin, `timeoutConstant` is called `timeoutConstInMillis` | Sourced from the source code | gradle-pitest-plugin 1.19.0, `PitestPluginExtension.groovy`, line 124, and `PitestTask.groovy`, line 378; PIT 1.30.2, `PitMojo.java`, line 177 |
 | Gradle plugin `info.solidsoft.pitest` in version 1.19.0, configuration and report location | Measured in the companion project, run 46272259458 on the tag `chapter-04-gradle-build` with Gradle 9.8.2 | Companion project, `build.gradle` |
 | Maven and Gradle generate the same 15 mutants with the same status | Measured | Run 46272259458, job `compare-builds` |
-| The boundary mutant survives in the example project | Measured: 4 mutants, 3 killed, the boundary mutant survives | Run 46920016722, job `o01-first-run`, tag `chapter-01-start` |
-| Console output of the first run | Verbatim from the run of 2026-11-28 with PIT 1.30.2, shortened by the lines of the other states and the block with the times; run 46920016722 prints the reproduced lines the same way | Run 46920016722, job `o01-first-run` |
+| The boundary mutant survives in the example project | Measured: 4 mutants, 3 killed, the boundary mutant survives | Run 46920016722, job `o01-first-run`, tag `chapter-01-start`. That PIT found it in under a second, from run 50038574431: in three rounds on one machine, “run mutation analysis : < 1 second” each time |
+| Console output of the first run | Verbatim from the run of 2026-11-28 with PIT 1.30.2, shortened by the lines of the other states and the block with the times; runs 46920016722 and 50038574431 print the reproduced lines the same way. The time of the slowest test comes from run 50038574431: 15 milliseconds in the first of three rounds on one machine, 12 and 11 in the other two | Run 46920016722, job `o01-first-run`; run 50038574431, tag `chapter-01-start` |
 | The execution at the phase `verify` starts the run | Measured: `mvn verify` generates 4 mutants, 3 killed | Run 46920016722, job `o06-bound-to-verify` |
-| `-DtargetClasses` on the command line limits the run to one class | Measured: 4 mutants instead of 15 | Run 46920016722, jobs `o08-target-classes-on-the-command-line` and `o08-control-whole-project`, tag `kapitel-06-start` |
+| `-DtargetClasses` on the command line limits the run to one class | Measured: 4 mutants instead of 15 | Run 50038574431, tag `chapter-06-start`: 4 mutants with `-DtargetClasses`, 15 without |
 | The configuration of the third stage | Measured on the first example: 5 mutants, 4 killed, reports in HTML and XML. The exclusion matches no class there | Run 46920016722, job `o07-stage-3` |

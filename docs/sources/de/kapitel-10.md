@@ -39,7 +39,7 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojek
 | 100 Prozent Zeilenabdeckung neben 75 Prozent getöteten Mutanten | Aus Kapitel 1 übernommen | |
 | `LateFee`: volle Zeilenabdeckung, drei von vier Mutanten überleben; drei neue Zeilen nach der Verbesserung | Aus Kapitel 9 übernommen | |
 | Die verschobene Grenze, die falsche Rechnung, die fehlende Gebühr | Hergeleitet aus den drei Mutanten von `LateFee` | Kapitel 9 |
-| 1.347 Mutanten, 69 bis 113 Sekunden je nach Maschine und Zahl der Threads | Aus Kapitel 7 übernommen | Kapitel 7 |
+| 1.347 Mutanten, ein bis zweieinhalb Minuten je nach Maschine und Zahl der Threads | Aus Kapitel 7 übernommen: einzelne Läufe von 72 bis 146 Sekunden | Kapitel 7 |
 | Im Pull Request läuft nur das Geänderte; niemand wartet am Schreibtisch darauf | Der erste Teil aus Kapitel 8 und 9 übernommen; der zweite folgt daraus, dass der Lauf in der Pipeline liegt, und ist nicht gemessen | |
 | Einfrieren bei 33 Prozent mit einem Aufruf und einer Datei; ein Aufräumprojekt vorab ist nicht nötig | Das Einfrieren aus Kapitel 9 übernommen, der zweite Teil folgt daraus | |
 | Arbeitszeit ist der größere Teil der Rechnung; Einrichtung, erste Auswertung, laufender Betrieb | Erfahrungswert aus Kapitel 3, keine Messung | |

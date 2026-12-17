@@ -39,7 +39,7 @@ Where the table names nothing else, the measured values come from the companion 
 | 100 percent line coverage next to 75 percent killed mutants | Taken from Chapter 1 | |
 | `LateFee`: full line coverage, three of four mutants survive; three new lines after the improvement | Taken from Chapter 9 | |
 | The shifted boundary, the wrong calculation, the missing fee | Derived from the three mutants of `LateFee` | Chapter 9 |
-| 1,347 mutants, 69 to 113 seconds depending on machine and number of threads | Taken from Chapter 7 | Chapter 7 |
+| 1,347 mutants, one to two and a half minutes depending on machine and number of threads | Taken from Chapter 7: single runs from 72 to 146 seconds | Chapter 7 |
 | In the pull request only what changed runs; nobody waits for it at a desk | The first part taken from Chapters 8 and 9; the second follows from the run being in the pipeline and is not measured | |
 | Freezing at 33 percent with one call and one file; a cleanup project up front is not necessary | The freezing taken from Chapter 9, the second part follows from it | |
 | Working time is the larger part of the bill; setup, first evaluation, ongoing operation | Rule of thumb from Chapter 3, no measurement | |
