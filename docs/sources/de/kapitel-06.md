@@ -4,7 +4,7 @@ Quellen und Prüfstatus zu Kapitel 6 des Buchs „Mutation Testing in der Praxis
 
 ## Quellen und Prüfstatus
 
-Fünf Aussagen sind belegt, zehn gemessen, eine ist hergeleitet, eine ist als Erfahrungswert gekennzeichnet.
+Fünf Aussagen sind belegt, elf gemessen, eine ist hergeleitet, eine ist als Erfahrungswert gekennzeichnet.
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |

@@ -4,7 +4,7 @@ Sources and verification status of Chapter 6 of the book “Mutation Testing in 
 
 ## Sources and Verification Status
 
-Five claims are sourced, ten measured, one is derived, one is marked as a rule of thumb.
+Five claims are sourced, eleven measured, one is derived, one is marked as a rule of thumb.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |

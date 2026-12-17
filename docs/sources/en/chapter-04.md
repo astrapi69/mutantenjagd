@@ -4,7 +4,7 @@ Sources and verification status of Chapter 4 of the book “Mutation Testing in 
 
 ## Sources and Verification Status
 
-Nine statements are sourced, ten measured, one output is quoted verbatim.
+Nine statements are sourced, eleven measured, one output is quoted verbatim.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |

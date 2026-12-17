@@ -4,7 +4,7 @@ Quellen und Prüfstatus zu Kapitel 4 des Buchs „Mutation Testing in der Praxis
 
 ## Quellen und Prüfstatus
 
-Neun Aussagen sind belegt, zehn gemessen, eine Ausgabe ist wörtlich übernommen.
+Neun Aussagen sind belegt, elf gemessen, eine Ausgabe ist wörtlich übernommen.
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
