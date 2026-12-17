@@ -9,8 +9,8 @@ Three claims are sourced, nine measured, one is refuted by measurement, and one 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
 | In the first run, the boundary mutant survives | Measured | Run of 2026-11-28 with PIT 1.30.2; repeated in run 46920016722 of 2026-12-02, job `o01-first-run`, tag `chapter-01-start` of the companion project |
-| Meaning of the four colors in the report | Sourced | [PIT: Startseite](https://pitest.org/) |
-| Format of the entries, for example “changed conditional boundary → SURVIVED” | Sourced via a report in the user forum | [PIT-Nutzerforum](https://groups.google.com/g/pitusers/c/JaWYKJP_2Eo) |
+| Meaning of the four colors in the report | Sourced | [PIT: Home](https://pitest.org/) |
+| Format of the entries, for example “changed conditional boundary → SURVIVED” | Sourced via a report in the user forum | [PIT users forum](https://groups.google.com/g/pitusers/c/JaWYKJP_2Eo) |
 | Description “removed conditional - replaced comparison check with true” | Sourced from the source code and measured: the report of the example with STRONGER lists the entry in line 11 | Source code of PIT 1.30.2, [`RemoveConditionalMutator.java`](https://github.com/hcoles/pitest/blob/1.30.2/pitest/src/main/java/org/pitest/mutationtest/engine/gregor/mutators/RemoveConditionalMutator.java), lines 22, 58, and 59; run 47060798677, job `o17-stronger-before-correction`, tag `chapter-01-start` |
 | With STRONGER, no mutant is added in the example | Refuted by measurement: with STRONGER 5 mutants instead of 4 | Runs of 2026-11-29 |
 | The five entries in the HTML report of the example with STRONGER | Read from the report | Screenshots of 2026-11-29; the same five entries in run 47060798677, job `o17-stronger-before-correction` |

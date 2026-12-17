@@ -16,7 +16,7 @@ Fünf Aussagen sind belegt, zehn gemessen, eine ist hergeleitet, eine ist als Er
 | Äquivalenzklassenbildung und Grenzwertanalyse: ein Vertreter je Klasse, dazu die Werte an den Grenzen | Belegt | ISTQB: [Certified Tester Foundation Level Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), Abschnitte 4.2.1 und 4.2.2 |
 | Das Beispiel mit `@MethodSource` läuft, und seine drei Zeilen töten alle vier Mutanten | Gemessen: 3 Aufrufe grün, 4 von 4 getötet | Lauf 46920016722 vom 02.12.2026, Job `o12-method-source`, Tag `open-points-round-1` des Begleitprojekts |
 | Die Datenzeile mit 100 tötet den Grenzwert-Mutanten | Gemessen: Der XML-Bericht nennt den zweiten Aufruf des parametrisierten Tests als tötenden Test | Lauf 46259533926 |
-| Die anderen drei Datenzeilen töten keinen Mutanten, den nicht schon die ursprünglichen Tests töten | Gemessen: ohne die Zeile mit 100 drei von vier getötet, ohne eine der anderen vier von vier | Lauf 46262358597 |
+| Die anderen drei Datenzeilen töten keinen Mutanten, den nicht schon die ursprünglichen Tests töten | Gemessen: ohne die Zeile mit 100 drei von vier getötet; ohne eine der anderen Zeilen vier von vier | Lauf 46262358597 |
 | Der Aufruf von `auditLog.record` wird entfernt und der Mutant überlebt ohne `verify` | Gemessen | Lauf 46259533926 |
 | Mockito läuft mit JUnit 6 | Gemessen für `mockito-core` 5.24.0 mit `mock()`, JUnit 6.1.3 und PIT 1.30.2. Das Modul `mockito-junit-jupiter` ist nicht geprüft | Lauf 46259533926 |
 | Der Mutant im Preisbeispiel überlebt mit dem Faktor 1 | Gemessen | Lauf 46259533926 |

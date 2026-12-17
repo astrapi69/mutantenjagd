@@ -10,7 +10,7 @@ Where the table names nothing else, the measured values come from the companion 
 | --- | --- | --- |
 | Five runs with the same tests: 33, 27, 57, 67, and 100 percent, detected 4, 4, 4, 2, and 3 | Measured | Scenarios 01 to 05 |
 | Tests of one class brought up to date: 7 of 12; plus the exclusion: 7 of 7 | Measured | Scenarios 07 and 08 |
-| Test without assertion: 6 of 12, lines 10 of 11, test strength 50 | Measured; that this would become two lines of the baseline file is derived, the file was not written in this run | Scenario 06 |
+| Test without an assertion: 6 of 12, lines 10 of 11, test strength 50 | Measured; that this would become two lines of the baseline file is derived, the file was not written in this run | Scenario 06 |
 | The two killed mutants sit in `number < 1`, three survive | Measured, from the XML report | Scenario 06 |
 | Why they die: exception for the number 1 | Derived from the source code | Package `legacy` on the named commit |
 | Four tests that check the result: 22 tests green, 9 of 12, lines 11 of 11, test strength 75; all five mutants of `InvoiceNumber` killed, the empty text included | Measured, one run, on the state of the tag `chapter-10-score-as-target` | Companion project, branch `experiment/right-versions`, tag `chapters-03-11-right-versions`, run 49579382563, job `r03-invoice-number`, state 3 |
