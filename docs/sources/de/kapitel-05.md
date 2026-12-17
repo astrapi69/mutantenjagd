@@ -4,7 +4,9 @@ Quellen und Prüfstatus zu Kapitel 5 des Buchs „Mutation Testing in der Praxis
 
 ## Quellen und Prüfstatus
 
-Drei Aussagen sind belegt, neun gemessen, eine ist durch Messung widerlegt, eine vom Bericht abgelesen. Die zwei Abbildungen sind aus den Berichten eines Laufs in GitHub Actions gerendert. Zwei Parameter stammen aus der Dokumentation und sind nicht ausgeführt.
+Drei Aussagen sind belegt, neun gemessen, eine ist durch Messung widerlegt, zwei sind vom Bericht abgelesen. Die zwei Abbildungen sind aus den Berichten eines Laufs in GitHub Actions gerendert. Zwei Parameter stammen aus der Dokumentation und sind nicht ausgeführt.
+
+Die gemessenen Zeiten in dieser Tabelle stammen aus Lauf 50038574431 vom 17.12.2026 im Begleitprojekt, Branch `experiment/machine-pinned-times`, Tag `machine-pinned-times`: jeder Aufruf dreimal nach einem Aufwärmlauf, alle auf einer Maschine von GitHub Actions. Die Datei `machine.txt` im Artefakt des Laufs hält sie fest: AMD EPYC 9V74 80-Core, 2 Kerne mit je 2 Threads, 4 gemeldete Prozessoren, 16.366.632 kB Arbeitsspeicher, Ubuntu 26.04.1, Java 21.0.13.1 (Temurin), Maven 3.9.15.
 
 | Aussage im Kapitel | Status | Quelle |
 | --- | --- | --- |
@@ -18,6 +20,7 @@ Drei Aussagen sind belegt, neun gemessen, eine ist durch Messung widerlegt, eine
 | Übersicht mit STRONGER: Line Coverage 6/6, Mutation Coverage und Test Strength 4/5 vor und 5/5 nach der Korrektur | Gemessen | Lauf 47060798677 vom 03.12.2026, Jobs `o17-stronger-before-correction` und `o18-stronger-after-correction` |
 | Der Test wird gegen das Original rot, nach der Korrektur stirbt der Mutant | Gemessen: Gegen das Original schlägt einer von sechs Tests fehl, der Aufruf für 100 („expected: <0> but was: <1>“). Nach der Korrektur sind alle sechs grün und 4 von 4 Mutanten getötet | Lauf 46920016722, Jobs `o03-boundary-test-on-faulty-code` (Tag `chapter-01-boundary-test`) und `o04-boundary-test-on-corrected-code` (Tag `chapter-01-corrected`) |
 | Die Konsole meldet „2 tests examined“, der Bericht listet sechs Tests; im erweiterten Begleitprojekt „10 tests examined“ bei 11 und bei 15 Tests von Surefire. Die Zahl zählt die nicht abstrakten Klassen, die PIT nach Tests durchsucht | Gemessen; die Deutung ist am Quellcode von PIT 1.30.2 belegt (`DefaultCodeSource.java`, Zeilen 46 bis 51; `DefaultCoverageGenerator.java`, Zeilen 91 bis 100; `MutationCoverage.java`, Zeile 330) | Lauf 46920016722, Job `o04-boundary-test-on-corrected-code`, Tag `chapter-01-corrected`; Lauf 46259533926, Tag `kapitel-06-start`, und Lauf 46260979093, Tag `chapter-06-strengthened`, jeweils Job `pit` |
+| Die Liste „Tests examined“ nach der Korrektur: sechs Tests mit ihren Laufzeiten | Vom Bericht abgelesen, gekürzt um Paket und Engine: erste von drei Runden auf einer Maschine, viermal 0 Millisekunden und zweimal 14. Die zweite Runde zeigt dieselben Werte, die dritte 13 und 14 in umgekehrter Reihenfolge | Lauf 50038574431, Tag `chapter-01-corrected`, Ordner `report-corrected-r1` im Artefakt |
 | Auf der Seite von `DiscountCalculator` stehen im erweiterten Begleitprojekt sieben Tests, darunter `checkoutSubtractsDiscount` aus `OrderServiceTest` | Gemessen | Lauf 46259533926, Job `pit`, HTML-Bericht im Artefakt `pit-report` |
 | `excludedMethods` mit `toString` und `hashCode` nimmt deren Mutanten aus dem Lauf | Gemessen an einer Beispielklasse: 8 Mutanten, 4 getötet, 4 ohne Abdeckung; mit dem Ausschluss 4 Mutanten, 4 getötet | Lauf 46920016722, Jobs `o10-excluded-methods-off` und `o11-excluded-methods-on`, Tag `open-points-round-1` |
 | Aufbau der Datei `mutations.csv` | Gemessen: vier Zeilen für vier Mutanten, sieben Felder je Zeile | Lauf 46920016722, Job `o09-csv`, Tag `chapter-01-start` |
