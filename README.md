@@ -1,11 +1,10 @@
 # mutantenjagd
 
-Companion project of the book "Mutation Testing in Practice" and of its German
-original, "Mutation Testing in der Praxis". The name is German for "mutant
-hunt".
+Companion project of the book "Mutation Testing in Practice". The name means
+"mutant hunt".
 
-The full tables of sources and verification status of every chapter, for the
-German and the English edition, are in [docs/sources](docs/sources/README.md).
+The full tables of sources and verification status of every chapter, for both
+editions of the book, are in [docs/sources](docs/sources/README.md).
 
 ## Requirements
 
