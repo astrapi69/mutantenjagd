@@ -4,7 +4,7 @@ Sources and verification status of the bonus chapter of the book “Mutation Tes
 
 ## Sources and Verification Status
 
-The measured values come from the companion project `astrapi69/mutantenjagd`, branch `experiment/chapter-12`, tag `bonus-chapter-counter-check`, set `x`, with PIT 1.30.2 and the same call of the tool and the same models as in Chapter 12, on 2026-12-02. The tool’s version was not read separately for this set. The runs: 46888886360 (the starting project), 46889936178 (round 1), and 46890604978 (round 2). The seven expectations are in the file `chapter-12/README.md` of the branch since the commit with the tag `chapter-13-expectations`, which was made before the first call of an assistant.
+The measured values come from the companion project `astrapi69/mutantenjagd`, branch `experiment/chapter-12`, tag `bonus-chapter-counter-check`, set `x`, with PIT 1.30.2 and the same call of the tool and the same models as in Chapter 12, on 2026-12-02. The tool’s version was not read separately for this set. The runs: 46888886360 (the starting project), 46889936178 (round 1), and 46890604978 (round 2). The seven expectations are in the file `chapter-12/README.md` of the branch since the commit with the tag `chapter-13-expectations`, which was made before the first call of an AI assistant.
 
 | Claim in the chapter | Status | Source |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ The measured values come from the companion project `astrapi69/mutantenjagd`, br
 | The correction of both loops is the same single line, `> 10_000` to `>= 10_000`; the 14 of 14 with the added tests of these loops, the three rule tests alone not measured | Measured by comparison with the starting project | `loops/x-shipping-p-opus-2/round-1` and `loops/x-shipping-p-opus-3/round-2`, against `start/shipping` |
 | An exclusion can be limited to this one test with a mark on the test | Taken from Chapter 12, measured there with `excludedGroups`; other ways are not measured here | Chapter 12, fifth measurement |
 | The quoted answer and the comment in the `pom.xml` | Verbatim | `answers/x-shipping-p-opus-2/round-1.md`, `loops/x-shipping-p-sonnet-1/round-2/pom.xml` |
-| What the assistants tagged and what they didn’t | Read from the test sources and answers, not counted | `loops/x-*`, `answers/x-*` |
+| What the AI assistants tagged and what they didn’t | Read from the test sources and answers, not counted | `loops/x-*`, `answers/x-*` |
 | The comparison numbers from Chapter 12 | Taken from Chapter 12 | Chapter 12, fourth and fifth measurement |
 | The scoping did no harm; whether it achieves anything stays open | Conclusion from nine loops. A comparison arm is missing: against Chapter 12, class, prompt, and arm differ | |
 | Free shipping for a heavy parcel was tagged by three loops and not by two | Read in the test sources | `loops/x-*` |

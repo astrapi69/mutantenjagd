@@ -27,13 +27,13 @@ Wo die Tabelle nichts anderes nennt, stammen die Messwerte aus dem Begleitprojek
 | Dritte Messung: drei Sätze, grün, 42 von 42, gegen den berichtigten Code 3, 15 und 15 rot | Gemessen, ein Lauf | Teil 4 |
 | Die elf Zeichen stecken in den Beispielpasswörtern anderer Tests; 15 rote Tests nach Berichtigung aller drei Fehler | Die Zahl gemessen (15 Testaufrufe aus sieben und sechs Testmethoden), die Ursache aus den Testdaten gelesen | Teil 4; `ai-tests-nodoc` |
 | Der Unterschied zwischen zweiter und dritter Messung war je Klasse ein Kommentar von zwei Zeilen | Aus dem Quellcode: Das Javadoc jeder Klasse hat zwei Textzeilen; die Tests beider Messungen wurden getrennt erzeugt, je ein Satz | Pakete `aibug` und `ainodoc` |
-| Die Tabelle „Was der Assistent bekam“ und die drei Folgerungen darunter | Zusammenfassung der drei Messungen, gilt für diese Läufe | |
+| Die Tabelle „Was der KI-Assistent bekam“ und die drei Folgerungen darunter | Zusammenfassung der drei Messungen, gilt für diese Läufe | |
 | Die wahrscheinlichste Herkunft der Erwartungen bei 40 ungetesteten Klassen ist der Code | Einschätzung | |
 | Ein Review der Erwartungen kann die Täuschung sehen | Hergeleitet aus den Testnamen und Werten; kein Review gemessen | |
-| Assistenten wie Claude Code oder GitHub Copilot in seiner Cloud-Umgebung können ihre Tests selbst ausführen | Belegt aus der Dokumentation der beiden Anbieter, gelesen am 17.12.2026 | [Claude Code: Overview](https://code.claude.com/docs/en/overview), [GitHub Copilot on GitHub.com and GitHub Mobile](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github) |
+| KI-Assistenten wie Claude Code oder GitHub Copilot in seiner Cloud-Umgebung können ihre Tests selbst ausführen | Belegt aus der Dokumentation der beiden Anbieter, gelesen am 17.12.2026 | [Claude Code: Overview](https://code.claude.com/docs/en/overview), [GitHub Copilot on GitHub.com and GitHub Mobile](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github) |
 | Mutation Testing findet keine falsch verstandene Anforderung | Aus Kapitel 3 übernommen | |
 | PIT verlangt eine grüne Testsuite | Aus Kapitel 8 übernommen, hier erneut gemessen | |
-| Welche Reparatur ein Assistent wählt, der Tests ausführen kann | In diesem Kapitel nicht gemessen; Kapitel 12 misst es an einem Assistenten, der den Bericht einer Pipeline bekommt | Kapitel 12, vierte Messung |
+| Welche Reparatur ein KI-Assistent wählt, der Tests ausführen kann | In diesem Kapitel nicht gemessen; Kapitel 12 misst es an einem KI-Assistenten, der den Bericht einer Pipeline bekommt | Kapitel 12, vierte Messung |
 | Die billigere Reparatur ist, die Erwartung anzupassen | Einschätzung | |
 | Die fünf Regeln | Die ersten drei aus den Läufen abgeleitet, die letzten beiden Empfehlung | |
 | Auf verwickelterem Code kann das Verhältnis anders ausfallen | Vermutung, nicht gemessen | |
