@@ -27,13 +27,13 @@ Where the table says nothing else, the measured values come from the companion p
 | Third measurement: three sets, green, 42 of 42, against the corrected code 3, 15, and 15 red | Measured, one run | Part 4 |
 | The eleven characters sit in the example passwords of other tests; 15 red tests after correcting all three bugs | The number measured (15 test invocations from seven and six test methods), the cause read from the test data | Part 4; `ai-tests-nodoc` |
 | The difference between the second and the third measurement was a two-line comment per class | From the source code: the Javadoc of each class has two lines of text; the tests of both measurements were generated separately, one set each | Packages `aibug` and `ainodoc` |
-| The table “What the assistant got” and the three conclusions below it | Summary of the three measurements, holds for these runs | |
+| The table “What the AI assistant got” and the three conclusions below it | Summary of the three measurements, holds for these runs | |
 | The most likely origin of the expectations for 40 untested classes is the code | Assessment | |
 | A review of the expectations can see the deception | Derived from the test names and values; no review measured | |
-| Assistants like Claude Code or GitHub Copilot in its cloud environment can run their tests themselves | Sourced from the documentation of the two providers, read on 2026-12-17 | [Claude Code: Overview](https://code.claude.com/docs/en/overview), [GitHub Copilot on GitHub.com and GitHub Mobile](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github) |
+| AI assistants like Claude Code or GitHub Copilot in its cloud environment can run their tests themselves | Sourced from the documentation of the two providers, read on 2026-12-17 | [Claude Code: Overview](https://code.claude.com/docs/en/overview), [GitHub Copilot on GitHub.com and GitHub Mobile](https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github) |
 | Mutation testing does not find a misunderstood requirement | Taken from Chapter 3 | |
 | PIT requires a green test suite | Taken from Chapter 8, measured again here | |
-| Which repair an assistant chooses that can run tests | Not measured in this chapter; Chapter 12 measures it with an assistant that gets the report of a pipeline | Chapter 12, fourth measurement |
+| Which repair an AI assistant chooses that can run tests | Not measured in this chapter; Chapter 12 measures it with an AI assistant that gets the report of a pipeline | Chapter 12, fourth measurement |
 | The cheaper repair is to adjust the expectation | Assessment | |
 | The five rules | The first three derived from the runs, the last two recommendation | |
 | On more tangled code the ratio can turn out differently | Conjecture, not measured | |
