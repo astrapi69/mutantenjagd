@@ -6,6 +6,10 @@ Companion project of the book "Mutation Testing in Practice". The name means
 The full tables of sources and verification status of every chapter, for both
 editions of the book, are in [docs/sources](docs/sources/README.md).
 
+The prompts for an AI assistant from appendix E of the book (editions
+after 1.1.1) are in [docs/prompts](docs/prompts/README.md), one file each, ready
+to copy.
+
 ## Requirements
 
 - Java 21
